@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#160b28">
+  <meta name="description" content="Zanahoria Terminal: Amor en Escabeche, una aventura cyberpunk vegetal 2D.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Zanahoria Terminal: Amor en Escabeche</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ff6b1a' d='M21 18c3-8 20-8 23 0 2 7-5 35-12 42-8-8-15-35-11-42z'/%3E%3Cpath fill='%23c7ff39' d='M31 17C20 9 21 3 24 2c4 1 7 8 8 13C34 5 41 1 43 4c1 4-4 10-12 13z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main id="gameShell" class="game-shell" aria-label="Zanahoria Terminal">
+    <canvas id="gameCanvas" width="1280" height="720" tabindex="0"
+      aria-label="Área de juego. Usá flechas para moverte, saltar y apuntar; A para saltar, S para disparar, D para cubrirte y T para Start."></canvas>
+
+    <section id="hud" class="hud is-hidden" aria-label="Estado de la partida">
+      <div class="hud-left">
+        <div class="portrait" aria-hidden="true"><span>🥕</span></div>
+        <div class="meters">
+          <div class="meter-row"><span class="meter-label">SALUD</span><div id="healthPips" class="health-pips"></div></div>
+          <div class="meter-row"><span class="meter-label">CARGA</span><div class="meter"><i id="energyFill"></i></div></div>
+          <div class="weapon-row"><span>ARMA</span><strong id="weaponText">PELAPAPAS</strong></div>
+        </div>
+      </div>
+      <div class="hud-center">
+        <span id="segmentKicker">01 / VERDULERÍA</span>
+        <strong id="objectiveText">Escapá antes del desayuno.</strong>
+      </div>
+      <div class="hud-right">
+        <span>PUNTOS <strong id="scoreText">000000</strong></span>
+        <span>COMBO <strong id="comboText">×1.0</strong></span>
+        <span>ENCURTIDOS <strong id="collectibleText">0/12</strong></span>
+      </div>
+      <div id="bossHud" class="boss-hud is-hidden">
+        <div><span id="bossName">DON BIGOTES</span><em id="bossPhase">FASE I</em></div>
+        <div class="boss-meter"><i id="bossFill"></i></div>
+      </div>
+    </section>
+
+    <div id="segmentCard" class="segment-card" aria-live="polite"></div>
+    <div id="toast" class="toast" aria-live="polite"></div>
+    <div id="subtitle" class="subtitle" aria-live="polite"></div>
+
+    <section id="titleScreen" class="screen title-screen">
+      <div class="scanlines" aria-hidden="true"></div>
+      <div class="title-copy">
+        <p class="eyebrow">NEÓN · ESCABECHE · DESTINO</p>
+        <div class="logo-lockup" aria-label="Zanahoria Terminal: Amor en Escabeche">
+          <span class="logo-z">Z</span>
+          <div><h1>ZANAHORIA<br><b>TERMINAL</b></h1><p>AMOR EN ESCABECHE</p></div>
+        </div>
+        <blockquote>“El amor es rojo. La ciudad también.”</blockquote>
+      </div>
+
+      <div id="pressStartPanel" class="press-start-panel">
+        <button id="pressStart" class="press-start primary-button">PRESIONÁ START <small>T</small></button>
+        <p>Una fuga vegetal para teclado, táctil y gamepad.</p>
+      </div>
+
+      <nav id="mainMenu" class="menu-card is-hidden" aria-label="Menú principal">
+        <div class="menu-stamp">EXPEDIENTE 00-ZANA</div>
+        <button id="startGame" class="menu-button menu-button-primary"><span>INICIAR FUGA</span><small>NUEVA PARTIDA</small></button>
+        <button id="difficultyButton" class="menu-button"><span>DIFICULTAD</span><small id="difficultyLabel">NORMAL</small></button>
+        <button id="openControls" class="menu-button"><span>CONTROLES</span><small>TECLADO · TÁCTIL · GAMEPAD</small></button>
+        <button id="openSettings" class="menu-button"><span>AUDIO Y ACCESIBILIDAD</span><small>AJUSTAR EXPERIENCIA</small></button>
+      </nav>
+      <p class="title-footer">v1.0 · Sin conservantes · Hecho con Canvas y mala actitud</p>
+    </section>
+
+    <section id="controlsScreen" class="screen panel-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="controlsTitle">
+      <div class="panel wide-panel">
+        <button class="close-button" data-close-panel aria-label="Cerrar">×</button>
+        <p class="panel-kicker">MANUAL DE SUPERVIVENCIA ORGÁNICA</p>
+        <h2 id="controlsTitle">Flechas + ASD. Sin misterio.</h2>
+        <div class="controls-grid">
+          <article><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd><h3>Mover, saltar y apuntar</h3><p>↑ salta. ↑+← o ↑+→ produce un salto diagonal. Mientras disparás, las flechas apuntan en ocho direcciones.</p></article>
+          <article><kbd>A</kbd><h3>Botón A · Saltar</h3><p>Alternativa a ↑. Mantené para ganar altura; la dirección puede combinarse durante todo el salto.</p></article>
+          <article><kbd>S</kbd><h3>Botón B · Disparar</h3><p>Cada misión entrega un arma distinta. El proyectil sale del cañón y respeta la dirección sostenida.</p></article>
+          <article><kbd>D</kbd><h3>Botón C · Acción contextual</h3><p>Nivel 1: cubrir y parry. Nivel 2: pulso magnético; <b>↓+D</b> invierte Norte/Sur. Nivel 3: graba y despliega el Eco Germinal.</p></article>
+          <article><kbd>↓</kbd><kbd>S</kbd><h3>Agacharse / fuego bajo</h3><p>En tierra, ↓ agacha a Zana; en el aire permite apuntar y disparar hacia abajo.</p></article>
+          <article><kbd>T</kbd><kbd>ESC</kbd><h3>Start / Pausa</h3><p>T confirma escenas y pausa. Escape queda como acceso secundario a pausa y paneles.</p></article>
+        </div>
+        <button class="primary-button" data-close-panel>ENTENDIDO, ESTOY CRUDÍSIMA</button>
+      </div>
+    </section>
+
+    <section id="settingsScreen" class="screen panel-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="panel settings-panel">
+        <button class="close-button" data-close-panel aria-label="Cerrar">×</button>
+        <p class="panel-kicker">CABINA DE MEZCLA CLANDESTINA</p>
+        <h2 id="settingsTitle">Audio y accesibilidad</h2>
+        <div class="range-control"><label for="masterVolume">Volumen general</label><output id="masterOut" for="masterVolume">80%</output><input id="masterVolume" type="range" min="0" max="100" value="80"></div>
+        <div class="range-control"><label for="musicVolume">Música</label><output id="musicOut" for="musicVolume">55%</output><input id="musicVolume" type="range" min="0" max="100" value="55"></div>
+        <div class="range-control"><label for="sfxVolume">Efectos</label><output id="sfxOut" for="sfxVolume">75%</output><input id="sfxVolume" type="range" min="0" max="100" value="75"></div>
+        <button id="muteButton" class="toggle-button" aria-pressed="false"><span>Silenciar todo</span><b>NO</b></button>
+        <button id="motionButton" class="toggle-button" aria-pressed="false"><span>Reducir movimiento de cámara</span><b>NO</b></button>
+        <button id="shakeButton" class="toggle-button" aria-pressed="false"><span>Desactivar vibración de pantalla</span><b>NO</b></button>
+        <button class="primary-button" data-close-panel>GUARDAR Y VOLVER</button>
+      </div>
+    </section>
+
+    <section id="pauseScreen" class="screen pause-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="panel compact-panel">
+        <p class="panel-kicker">TIEMPO MUERTO NO REMUNERADO</p>
+        <h2 id="pauseTitle">PAUSA</h2>
+        <button id="resumeGame" class="menu-button menu-button-primary">CONTINUAR</button>
+        <button id="restartCheckpoint" class="menu-button">REINICIAR CHECKPOINT</button>
+        <button id="restartLevel" class="menu-button">REINICIAR NIVEL</button>
+        <button id="pauseSettings" class="menu-button">AUDIO Y ACCESIBILIDAD</button>
+        <button id="returnTitle" class="menu-button danger-button">VOLVER AL MENÚ</button>
+      </div>
+    </section>
+
+    <section id="gameOverScreen" class="screen result-screen gameover-screen is-hidden" role="dialog" aria-modal="true">
+      <div class="result-card">
+        <p class="result-code">ERROR 4-ZANA-4</p>
+        <h2>JUGO DETOX</h2>
+        <p>La ciudad ganó esta ronda. El formulario de defunción estaba mal impreso.</p>
+        <button id="retryCheckpoint" class="primary-button">REINTENTAR CHECKPOINT</button>
+        <button id="gameOverTitle" class="text-button">VOLVER AL MENÚ</button>
+      </div>
+    </section>
+
+    <section id="victoryScreen" class="screen result-screen victory-screen is-hidden" role="dialog" aria-modal="true">
+      <div class="victory-rays" aria-hidden="true"></div>
+      <div class="result-card victory-card">
+        <p id="victoryCode" class="result-code">NIVEL 01 · COMPLETADO</p>
+        <h2 id="victoryHeading">AMOR EN FUGA</h2>
+        <p id="victoryQuote">Dos vegetales. Una ciudad. Ningún permiso municipal.</p>
+        <div id="campaignProgress" class="campaign-progress" aria-label="Progreso general de campaña"></div>
+        <div class="results-grid">
+          <div><span>PUNTOS</span><strong id="finalScore">0</strong></div>
+          <div><span>TIEMPO</span><strong id="finalTime">00:00</strong></div>
+          <div><span>ENEMIGOS</span><strong id="finalEnemies">0</strong></div>
+          <div><span>ENCURTIDOS</span><strong id="finalCollectibles">0/12</strong></div>
+        </div>
+        <button id="continueLevel2" class="primary-button">CONTINUAR · NIVEL 02</button>
+        <button id="playAgain" class="menu-button">REINICIAR CAMPAÑA</button>
+        <button id="victoryTitle" class="text-button">VOLVER AL MENÚ</button>
+      </div>
+    </section>
+
+    <section id="touchControls" class="touch-controls is-hidden" aria-label="Controles táctiles">
+      <div class="touch-dpad">
+        <button data-action="left" aria-label="Mover a la izquierda">←</button>
+        <button data-action="up" aria-label="Saltar o apuntar arriba">↑</button>
+        <button data-action="down" aria-label="Agacharse o bajar">↓</button>
+        <button data-action="right" aria-label="Mover a la derecha">→</button>
+      </div>
+      <div class="touch-actions">
+        <button class="touch-c" data-action="guard" aria-label="Botón C, cubrirse">C</button>
+        <button class="touch-b" data-action="shoot" aria-label="Botón B, disparar">B</button>
+        <button class="touch-a" data-action="jump" aria-label="Botón A, saltar">A</button>
+      </div>
+      <button class="touch-start" data-action="start" aria-label="Start o pausa">START</button>
+    </section>
+
+    <section id="orientationOverlay" class="orientation-overlay" aria-label="Orientación recomendada">
+      <div>
+        <span aria-hidden="true">↻</span>
+        <strong>GIRÁ EL TELÉFONO</strong>
+        <p>La fuga se juega en horizontal para que veas el camino, los proyectiles y los peligros.</p>
+        <button id="orientationFullscreen" class="primary-button">PANTALLA COMPLETA</button>
+      </div>
+    </section>
+  </main>
+
+  <p id="srStatus" class="sr-only" aria-live="polite"></p>
+
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/level2.js"></script>
+  <script src="js/level3.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

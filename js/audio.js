@@ -1,0 +1,195 @@
+(function () {
+  'use strict';
+  const ZT = window.ZT = window.ZT || {};
+
+  class AudioEngine {
+    constructor() {
+      this.ctx = null;
+      this.master = null;
+      this.music = null;
+      this.sfxBus = null;
+      this.masterVolume = .8;
+      this.musicVolume = .68;
+      this.sfxVolume = .78;
+      this.muted = false;
+      this.theme = 'menu';
+      this.step = 0;
+      this.nextNote = 0;
+      this.noiseBuffer = null;
+      this.themes = {
+        menu: { bpm: 86, bass: [55, 0, 55, 65.4, 0, 73.4, 49, 0], lead: [220, 261.6, 293.7, 0, 329.6, 293.7, 261.6, 196] },
+        shop: { bpm: 112, bass: [73.4, 73.4, 0, 87.3, 65.4, 0, 65.4, 98], lead: [293.7, 0, 349.2, 392, 0, 349.2, 293.7, 261.6] },
+        street: { bpm: 128, bass: [55, 55, 82.4, 55, 49, 73.4, 49, 82.4], lead: [440, 0, 523.3, 0, 587.3, 523.3, 392, 0] },
+        boss: { bpm: 154, bass: [49, 49, 49, 61.7, 46.2, 46.2, 73.4, 41.2], lead: [196, 207.7, 233.1, 0, 277.2, 233.1, 207.7, 174.6] },
+        train: { bpm: 142, bass: [46.2, 69.3, 46.2, 92.5, 51.9, 77.8, 58.3, 87.3], lead: [369.9, 554.4, 739.9, 0, 415.3, 622.3, 830.6, 0] },
+        reactor: { bpm: 126, bass: [58.3, 0, 87.3, 116.5, 55, 82.4, 110, 0], lead: [466.2, 0, 698.5, 622.3, 523.3, 784, 698.5, 0] },
+        phBoss: { bpm: 166, bass: [43.7, 43.7, 65.4, 49, 41.2, 61.7, 46.2, 69.3], lead: [174.6, 233.1, 349.2, 0, 196, 261.6, 392, 293.7] },
+        garden: { bpm: 118, bass: [55, 82.4, 110, 0, 65.4, 98, 130.8, 0], lead: [440, 659.3, 523.3, 784, 493.9, 739.9, 587.3, 880] },
+        irrigation: { bpm: 136, bass: [46.2, 69.3, 92.5, 61.7, 51.9, 77.8, 103.8, 69.3], lead: [369.9, 554.4, 466.2, 698.5, 415.3, 622.3, 523.3, 784] },
+        harvest: { bpm: 164, bass: [43.7, 65.4, 43.7, 87.3, 49, 73.4, 49, 98], lead: [349.2, 523.3, 698.5, 0, 392, 587.3, 784, 0] },
+        mycelia: { bpm: 148, bass: [41.2, 61.7, 82.4, 46.2, 43.7, 65.4, 87.3, 49], lead: [164.8, 246.9, 329.6, 493.9, 174.6, 261.6, 349.2, 523.3] },
+        victory: { bpm: 104, bass: [65.4, 82.4, 98, 130.8, 98, 110, 130.8, 164.8], lead: [392, 493.9, 587.3, 784, 659.3, 587.3, 523.3, 784] }
+      };
+    }
+
+    unlock() {
+      if (!this.ctx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        this.ctx = new AudioContext();
+        this.master = this.ctx.createGain();
+        this.music = this.ctx.createGain();
+        this.sfxBus = this.ctx.createGain();
+        this.music.connect(this.master);
+        this.sfxBus.connect(this.master);
+        this.master.connect(this.ctx.destination);
+        this.noiseBuffer = this.makeNoiseBuffer();
+        this.applyVolumes();
+        this.nextNote = this.ctx.currentTime + .04;
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    }
+
+    makeNoiseBuffer() {
+      const buffer = this.ctx.createBuffer(1, this.ctx.sampleRate * .4, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      return buffer;
+    }
+
+    applyVolumes() {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      this.master.gain.setTargetAtTime(this.muted ? 0 : this.masterVolume, now, .015);
+      this.music.gain.setTargetAtTime(this.musicVolume * .42, now, .02);
+      this.sfxBus.gain.setTargetAtTime(this.sfxVolume * .5, now, .02);
+    }
+
+    setVolumes(master, music, sfx) {
+      this.masterVolume = master;
+      this.musicVolume = music;
+      this.sfxVolume = sfx;
+      this.applyVolumes();
+    }
+
+    setMuted(value) { this.muted = value; this.applyVolumes(); }
+
+    setTheme(theme) {
+      if (!this.themes[theme] || theme === this.theme) return;
+      this.theme = theme;
+      this.step = 0;
+      if (this.ctx) this.nextNote = this.ctx.currentTime + .03;
+    }
+
+    tone(freq, duration, type, volume, when, bus, slide) {
+      if (!this.ctx || !freq) return;
+      const t = when == null ? this.ctx.currentTime : when;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type || 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slide), t + duration);
+      gain.gain.setValueAtTime(.0001, t);
+      gain.gain.exponentialRampToValueAtTime(Math.max(.0002, volume || .08), t + .008);
+      gain.gain.exponentialRampToValueAtTime(.0001, t + duration);
+      osc.connect(gain);
+      gain.connect(bus || this.sfxBus);
+      osc.start(t);
+      osc.stop(t + duration + .03);
+    }
+
+    synth(freq, duration, type, volume, when, bus, filterHz, slide, detune) {
+      if (!this.ctx || !freq) return;
+      const t = when == null ? this.ctx.currentTime : when;
+      const osc = this.ctx.createOscillator();
+      const filter = this.ctx.createBiquadFilter();
+      const gain = this.ctx.createGain();
+      osc.type = type || 'sawtooth';
+      osc.frequency.setValueAtTime(freq, t);
+      osc.detune.value = detune || 0;
+      if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slide), t + duration);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(filterHz || 1800, t);
+      filter.Q.value = 2.5;
+      gain.gain.setValueAtTime(.0001, t);
+      gain.gain.exponentialRampToValueAtTime(Math.max(.0002, volume || .05), t + .015);
+      gain.gain.exponentialRampToValueAtTime(.0001, t + duration);
+      osc.connect(filter); filter.connect(gain); gain.connect(bus || this.sfxBus);
+      osc.start(t); osc.stop(t + duration + .04);
+    }
+
+    noise(duration, volume, when, highpass, bus) {
+      if (!this.ctx || !this.noiseBuffer) return;
+      const t = when == null ? this.ctx.currentTime : when;
+      const source = this.ctx.createBufferSource();
+      const filter = this.ctx.createBiquadFilter();
+      const gain = this.ctx.createGain();
+      source.buffer = this.noiseBuffer;
+      filter.type = 'highpass';
+      filter.frequency.value = highpass || 500;
+      gain.gain.setValueAtTime(volume || .04, t);
+      gain.gain.exponentialRampToValueAtTime(.0001, t + duration);
+      source.connect(filter); filter.connect(gain); gain.connect(bus || this.sfxBus);
+      source.start(t); source.stop(t + duration);
+    }
+
+    sfx(name, variant) {
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      switch (name) {
+        case 'jump': this.synth(185, .18, 'sine', .1, t, this.sfxBus, 1600, 520); this.noise(.08, .025, t, 2200); break;
+        case 'launch': this.synth(105, .34, 'sawtooth', .12, t, this.sfxBus, 900, 760); this.synth(210, .3, 'sine', .07, t + .035, this.sfxBus, 2200, 920); break;
+        case 'land': this.noise(.11, .075, t, 190); this.synth(92, .11, 'sine', .06, t, this.sfxBus, 700, 45); break;
+        case 'shoot':
+          if (variant === 'tesla') { this.synth(1180, .13, 'sawtooth', .075, t, this.sfxBus, 3200, 360); this.synth(620, .16, 'triangle', .07, t, this.sfxBus, 2600, 1480, -9); this.noise(.07, .035, t, 3000); }
+          else if (variant === 'scatter') { [-35, 0, 37].forEach((d, i) => this.synth(310 + d, .11 + i * .015, 'triangle', .055, t + i * .008, this.sfxBus, 1700, 145)); this.noise(.1, .055, t, 900); }
+          else if (variant === 'lance') { this.synth(170, .26, 'sawtooth', .13, t, this.sfxBus, 1450, 62); this.synth(980, .18, 'sine', .075, t, this.sfxBus, 3500, 210); this.noise(.12, .07, t, 650); }
+          else if (variant === 'heart') { this.synth(392, .18, 'triangle', .075, t, this.sfxBus, 2600, 784); this.synth(587.3, .2, 'sine', .06, t + .018, this.sfxBus, 3200, 1174); }
+          else { this.synth(780, .11, 'triangle', .085, t, this.sfxBus, 2800, 230); this.noise(.055, .03, t, 1700); }
+          break;
+        case 'empty': this.synth(128, .065, 'triangle', .045, t, this.sfxBus, 900, 92); this.synth(105, .065, 'triangle', .04, t + .075, this.sfxBus, 800, 72); break;
+        case 'hit': this.noise(.12, .1, t, 340); this.tone(120, .12, 'sawtooth', .1, t, this.sfxBus, 55); break;
+        case 'enemyHit': this.synth(205, .09, 'sawtooth', .08, t, this.sfxBus, 1200, 86); break;
+        case 'defeat': this.synth(290, .16, 'sawtooth', .075, t, this.sfxBus, 1250, 72); this.synth(430, .14, 'triangle', .055, t + .065, this.sfxBus, 1800, 88); break;
+        case 'parry': this.tone(880, .12, 'triangle', .12, t, this.sfxBus, 1760); this.tone(1320, .08, 'sine', .08, t + .035); break;
+        case 'magnet': this.synth(170, .26, 'sine', .1, t, this.sfxBus, 1500, 920); this.synth(920, .22, 'triangle', .075, t + .03, this.sfxBus, 3100, 145); break;
+        case 'alarm': [880, 587.3, 880].forEach((f,i)=>this.synth(f,.13,'square',.06,t+i*.12,this.sfxBus,1800,f*.82)); break;
+        case 'collect': this.synth(523.3, .1, 'triangle', .065, t, this.sfxBus, 2600, 784); this.synth(784, .15, 'sine', .075, t + .055, this.sfxBus, 3200, 1046.5); break;
+        case 'checkpoint': [261.6, 329.6, 392, 523.3].forEach((f, i) => this.tone(f, .2, 'triangle', .07, t + i * .08)); break;
+        case 'bossRoar': this.tone(88, .55, 'sawtooth', .12, t, this.sfxBus, 39); this.noise(.45, .09, t, 120); break;
+        case 'bossHit': this.tone(70, .18, 'sawtooth', .13, t, this.sfxBus, 38); this.noise(.17, .11, t, 220); break;
+        case 'menu': this.synth(440, .1, 'triangle', .05, t, this.sfxBus, 2200, 660); break;
+        case 'start': this.tone(110, .2, 'sawtooth', .08, t, this.sfxBus, 220); this.tone(440, .25, 'triangle', .07, t + .12); break;
+        case 'victory': [392, 493.9, 587.3, 784].forEach((f, i) => this.synth(f, .34, i % 2 ? 'triangle' : 'sawtooth', .065, t + i * .11, this.sfxBus, 2800)); break;
+      }
+    }
+
+    update() {
+      if (!this.ctx || this.ctx.state !== 'running' || this.muted) return;
+      const theme = this.themes[this.theme];
+      const beat = 60 / theme.bpm / 2;
+      while (this.nextNote < this.ctx.currentTime + .12) {
+        const i = this.step % theme.bass.length;
+        const accent = this.step % 4 === 0;
+        const bass = theme.bass[i];
+        const bossTheme=this.theme==='boss'||this.theme==='phBoss'||this.theme==='mycelia';
+        this.synth(bass, beat * .9, 'sawtooth', accent ? .075 : .045, this.nextNote, this.music, bossTheme ? 720 : 580, bass * .82);
+        this.synth(bass / 2, beat * .88, 'sine', accent ? .055 : .032, this.nextNote, this.music, 480);
+        if (theme.lead[i] && (this.step % 2 === 0 || bossTheme)) {
+          this.synth(theme.lead[i], beat * .58, bossTheme ? 'sawtooth' : 'triangle', .026, this.nextNote, this.music, bossTheme ? 1750 : 2400, 0, this.step % 4 ? 5 : -5);
+        }
+        if (this.step % 8 === 0 || this.step % 8 === 4) {
+          this.synth(this.step % 8 === 0 ? 72 : 65, .16, 'sine', .11, this.nextNote, this.music, 420, 38);
+          const root = (bass || 55) * 4;
+          [1, 1.25, 1.5].forEach((ratio, chordIndex) => this.synth(root * ratio, beat * 3.7, 'triangle', .012, this.nextNote, this.music, 1250, 0, (chordIndex - 1) * 7));
+        }
+        if (this.step % 8 === 2 || this.step % 8 === 6) this.noise(.14, .042, this.nextNote, 520, this.music);
+        this.noise(.035, this.step % 2 ? .012 : .02, this.nextNote, 5200, this.music);
+        this.step++;
+        this.nextNote += beat;
+      }
+    }
+  }
+
+  ZT.AudioEngine = AudioEngine;
+})();

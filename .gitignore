@@ -1,0 +1,12 @@
+# Evidencia local de QA; no forma parte del juego publicado.
+output/
+test-results/
+playwright-report/
+.playwright-cli/
+
+# Fuentes con chroma y variantes de trabajo. El runtime usa los *-clean.png.
+assets/**/*-key.png
+assets/sprites/zana-sheet*.png
+assets/sprites/zana-animation-v4.png
+assets/sprites/enemy-animation-v2.png
+assets/sprites/support-sheet.png
