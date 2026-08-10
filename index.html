@@ -17,7 +17,7 @@
   <main id="gameShell" class="game-shell" aria-label="Zanahoria Terminal">
     <div id="gameStage" class="game-stage">
     <canvas id="gameCanvas" width="1280" height="720" tabindex="0"
-      aria-label="Área de juego. Usá flechas para moverte, saltar y apuntar; A para saltar, S para disparar, D para cubrirte y T para Start."></canvas>
+      aria-label="Área de juego. Usá flechas o stick para moverte, saltar y apuntar; A activa el súper, S dispara, D cubre o interactúa y T abre Start."></canvas>
 
     <section id="hud" class="hud is-hidden" aria-label="Estado de la partida">
       <div class="hud-left">
@@ -25,6 +25,7 @@
         <div class="meters">
           <div class="meter-row"><span class="meter-label">SALUD</span><div id="healthPips" class="health-pips"></div></div>
           <div class="meter-row"><span class="meter-label">CARGA</span><div class="meter"><i id="energyFill"></i></div></div>
+          <div class="meter-row super-row"><span class="meter-label">SÚPER</span><div class="meter special-meter"><i id="specialFill"></i></div><b id="specialText">0%</b></div>
           <div class="weapon-row"><span>ARMA</span><strong id="weaponText">PELAPAPAS</strong></div>
         </div>
       </div>
@@ -65,26 +66,29 @@
 
       <nav id="mainMenu" class="menu-card is-hidden" aria-label="Menú principal">
         <div class="menu-stamp">EXPEDIENTE 00-ZANA</div>
+        <div class="menu-route" aria-label="Ruta de campaña: Mercado, Expreso y Jardín">
+          <span><i>01</i><b>MERCADO</b></span><span><i>02</i><b>EXPRESO</b></span><span><i>03</i><b>JARDÍN</b></span>
+        </div>
         <button id="startGame" class="menu-button menu-button-primary"><span>INICIAR FUGA</span><small>NUEVA PARTIDA</small></button>
         <button id="difficultyButton" class="menu-button"><span>DIFICULTAD</span><small id="difficultyLabel">NORMAL</small></button>
         <button id="openControls" class="menu-button"><span>CONTROLES</span><small>TECLADO · TÁCTIL · GAMEPAD</small></button>
         <button id="openSettings" class="menu-button"><span>AUDIO Y ACCESIBILIDAD</span><small>AJUSTAR EXPERIENCIA</small></button>
       </nav>
-      <p class="title-footer">v1.0 · Sin conservantes · Hecho con Canvas y mala actitud</p>
+      <p class="title-footer">v1.1 · Sin conservantes · Hecho con Canvas y mala actitud</p>
     </section>
 
     <section id="controlsScreen" class="screen panel-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="controlsTitle">
       <div class="panel wide-panel">
         <button class="close-button" data-close-panel aria-label="Cerrar">×</button>
         <p class="panel-kicker">MANUAL DE SUPERVIVENCIA ORGÁNICA</p>
-        <h2 id="controlsTitle">Flechas + ASD. Sin misterio.</h2>
+        <h2 id="controlsTitle">Stick o flechas + ASD.</h2>
         <div class="controls-grid">
-          <article><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd><h3>Mover, saltar y apuntar</h3><p>↑ salta. ↑+← o ↑+→ produce un salto diagonal. Mientras disparás, las flechas apuntan en ocho direcciones.</p></article>
-          <article><kbd>A</kbd><h3>Botón A · Saltar</h3><p>Alternativa a ↑. Mantené para ganar altura; la dirección puede combinarse durante todo el salto.</p></article>
+          <article><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd><h3>Mover, saltar y apuntar</h3><p>↑ salta. ↑+← o ↑+→ produce un salto diagonal. En teléfono, el stick registra las ocho direcciones con un solo pulgar.</p></article>
+          <article><kbd>A</kbd><h3>Botón A · Súper de misión</h3><p>Los hallazgos cargan el medidor SÚPER. Al 100%, A desata una técnica distinta en cada nivel. No reemplaza el salto.</p></article>
           <article><kbd>S</kbd><h3>Botón B · Disparar</h3><p>Cada misión entrega un arma distinta. El proyectil sale del cañón y respeta la dirección sostenida.</p></article>
           <article><kbd>D</kbd><h3>Botón C · Acción contextual</h3><p>Nivel 1: cubrir y parry. Nivel 2: pulso magnético; <b>↓+D</b> invierte Norte/Sur. Nivel 3: graba y despliega el Eco Germinal.</p></article>
           <article><kbd>↓</kbd><kbd>S</kbd><h3>Agacharse / fuego bajo</h3><p>En tierra, ↓ agacha a Zana; en el aire permite apuntar y disparar hacia abajo.</p></article>
-          <article><kbd>T</kbd><kbd>ESC</kbd><h3>Start / Pausa</h3><p>T confirma escenas y pausa. Escape queda como acceso secundario a pausa y paneles.</p></article>
+          <article><kbd>T</kbd><kbd>ESC</kbd><h3>Start / Pausa</h3><p>T confirma escenas y pausa. En móvil, START permanece separado de los controles de acción.</p></article>
         </div>
         <button class="primary-button" data-close-panel>ENTENDIDO, ESTOY CRUDÍSIMA</button>
       </div>
@@ -101,6 +105,7 @@
         <button id="muteButton" class="toggle-button" aria-pressed="false"><span>Silenciar todo</span><b>NO</b></button>
         <button id="motionButton" class="toggle-button" aria-pressed="false"><span>Reducir movimiento de cámara</span><b>NO</b></button>
         <button id="shakeButton" class="toggle-button" aria-pressed="false"><span>Desactivar vibración de pantalla</span><b>NO</b></button>
+        <button id="stickSideButton" class="toggle-button stick-side-button" aria-pressed="false"><span>Stick táctil</span><b>IZQUIERDA</b></button>
         <button class="primary-button" data-close-panel>GUARDAR Y VOLVER</button>
       </div>
     </section>
@@ -148,17 +153,15 @@
     </section>
     </div>
 
-    <section id="touchControls" class="touch-controls is-hidden" aria-label="Controles táctiles">
-      <div class="touch-dpad">
-        <button data-action="left" aria-label="Mover a la izquierda">←</button>
-        <button data-action="up" aria-label="Saltar o apuntar arriba">↑</button>
-        <button data-action="down" aria-label="Agacharse o bajar">↓</button>
-        <button data-action="right" aria-label="Mover a la derecha">→</button>
+    <section id="touchControls" class="touch-controls is-hidden stick-left" aria-label="Controles táctiles">
+      <div class="touch-stick" data-touch-stick role="slider" aria-label="Stick de movimiento, salto y puntería" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" aria-valuetext="Centro">
+        <div class="touch-stick-ring" aria-hidden="true"><i class="touch-stick-thumb"></i></div>
+        <small>MOVER · SALTAR · APUNTAR</small>
       </div>
       <div class="touch-actions">
-        <button class="touch-a" data-action="jump" aria-label="Botón A, saltar">A</button>
-        <button class="touch-b" data-action="shoot" aria-label="Botón B, disparar">B</button>
-        <button class="touch-c" data-action="guard" aria-label="Botón C, acción contextual">C</button>
+        <button class="touch-a" data-action="special" aria-label="Botón A, súper de misión"><span>A</span><small>SÚPER</small></button>
+        <button class="touch-b" data-action="shoot" aria-label="Botón B, disparar"><span>B</span><small>FUEGO</small></button>
+        <button class="touch-c" data-action="guard" aria-label="Botón C, acción contextual"><span>C</span><small>ACCIÓN</small></button>
       </div>
       <button class="touch-start" data-action="start" aria-label="Start o pausa">START</button>
     </section>

@@ -28,17 +28,18 @@ Luego abrí `http://127.0.0.1:4177/`.
 
 | Acción | Teclado | Gamepad | Táctil |
 |---|---|---|---|
-| Movimiento / puntería | `←` `↑` `→` `↓` | Stick / cruceta | Cruceta izquierda |
-| Salto | `↑` o `A` | Botón principal | Flecha ↑ o botón A |
-| Salto diagonal | `↑` + `←` / `→` | Cruceta diagonal | Dos flechas simultáneas |
-| Disparo direccional | Flecha + `S` | Dirección + botón secundario | Flecha + botón B |
+| Movimiento / puntería | `←` `↑` `→` `↓` | Stick / cruceta | Stick analógico |
+| Salto | `↑` | Arriba | Stick hacia arriba |
+| Salto diagonal | `↑` + `←` / `→` | Stick diagonal | Stick diagonal |
+| Súper de misión | `A` | Botón principal | Botón A |
+| Disparo direccional | Flecha + `S` | Dirección + botón secundario | Stick + botón B |
 | Acción contextual | `D` | Botón 3 / hombro | Botón C |
 | Nivel 1: cubrir / parry | `D` | Botón 3 / hombro | Botón C |
 | Nivel 2: invertir polaridad | `↓` + `D` | Abajo + acción | Abajo + C |
 | Nivel 3: grabar/desplegar Eco | `D` | Botón 3 / hombro | Botón C |
 | Start / pausa | `T` / `Escape` | Start / Select | Start |
 
-El salto tiene altura variable, coyote time y memoria de pulsación. La cruceta admite combinaciones simultáneas para saltar y disparar en diagonal. El parry se activa pulsando defensa justo antes del impacto. Cada zona equipa un arma con proyectil, cadencia, coste y comportamiento propios.
+El salto tiene altura variable, coyote time y memoria de pulsación. El stick y el teclado registran ocho direcciones reales para saltar y disparar en diagonal. El parry se activa pulsando defensa justo antes del impacto. Cada misión equipa un arma y un súper propios: **Tormenta Pelapapas**, **Pulso Sobrecargado** y **Floración Cronal**. La barra SÚPER se carga derrotando enemigos y reuniendo cultivos; los cultivos también recuperan un punto de salud.
 
 El Nivel 1 se despliega sobre **16.835 píxeles de mundo**, con cinco zonas, seis combates de distrito, oleadas tardías de tres fases, rutas a distintas alturas, plataformas, peligros visibles y una arena final más exigente. El piso usa una franja ilustrada continua de metal, piedra mojada, desagües y tuberías que acompaña el desplazamiento del nivel.
 
@@ -62,7 +63,7 @@ El segundo nivel tiene **15.015 píxeles propios**, fondos, utilería, arma, cua
 4. **Vivero de Vigilancia:** infiltración bajo escáneres con telegráfica amarilla y barrido verde; la cobertura evita la alarma y Rita sabotea cámaras cuando la vigilancia sube.
 5. **La Interventora pH:** jefe de polaridad variable; los disparos opuestos rompen el escudo y abren el núcleo para el ataque coordinado de Rita.
 
-Los enemigos nuevos son Mosquito Fiscal, Enlatador-9, Moho Prófugo y Anguila Conductora. Rita acompaña toda la misión con física de suelo y animaciones de carrera, salto, ataque, parry, sabotaje, enlace magnético y victoria. El arma exclusiva es el **Electroimán de Salmuera**; `D` emite su pulso contextual y `↓+D` alterna Norte/Sur. Cinco fondos encadenados —estación, tren, aduana, invernadero y motor— avanzan y se funden con el recorrido.
+Los enemigos nuevos son Mosquito Fiscal, Enlatador-9, Moho Prófugo y Anguila Conductora. Rita acompaña toda la misión con física de suelo, respiración, carrera, salto, ataque, curación de emergencia, parry, sabotaje, enlace magnético y victoria. El arma exclusiva es el **Electroimán de Salmuera**; `D` emite su pulso contextual y `↓+D` alterna Norte/Sur. Estación, tren, aduana, invernadero y motor están unidos por cuatro ilustraciones puente: cada panel ocupa coordenadas reales del mundo y se desplaza exactamente con la cámara, sin paneo lento interno ni cambios súbitos.
 
 ## Nivel 3 · El Jardín que Recuerda
 
@@ -75,7 +76,7 @@ El tercer nivel es el más grande: **19.800 píxeles**, seis sectores, fondos, a
 5. **La Cosecha Automática:** una cosechadora botánico-industrial animada persigue a Zana; regar brotes crea atajos en marcha y empuja la máquina hacia atrás.
 6. **Madre Micelia:** no tiene escudo convencional. Hay que irrigar tres corazones raíz; Rita corta la red durante una ventana breve y recién entonces el núcleo recibe daño.
 
-Los enemigos son Caracol Archivista, Avispa Podadora, Sapo Sifón y Semilla Mímica. El arma **Cronorregador de Fase** modifica el escenario además de dañar. Rita combate, se desplaza con gravedad y apoyos reales, resuelve enlaces y corta la red micelial. Seis fondos encadenados diferencian archivo, jardines, canal, antenas, cosecha y núcleo. Entre niveles, un informe de campaña muestra los tres jefes, lo superado, la pista narrativa y el próximo destino.
+Los enemigos son Caracol Archivista, Avispa Podadora, Sapo Sifón y Semilla Mímica. El arma **Cronorregador de Fase** modifica el escenario además de dañar. Rita combate, cura, se desplaza con gravedad y apoyos reales, resuelve enlaces, cultiva un puente de seguridad si detecta un atasco y corta la red micelial. Las placas, plantas y corrientes ahora tienen símbolos, verbos y anticipaciones visuales; ningún acertijo depende sólo de un color o de una frase críptica. Archivo, jardines, canal, antenas, cosecha y núcleo están unidos por cinco ilustraciones puente dibujadas para el recorrido 1:1. Entre niveles, un expediente de campaña muestra los tres jefes, lo superado, la pista narrativa y el próximo destino.
 
 La campaña incluye coleccionables propios por nivel, puntuación, combo, reintentos, dificultades Normal/Fácil, pausa, reinicio de checkpoint, Game Over y pantallas de avance y victoria.
 
@@ -104,8 +105,9 @@ Los cuatro originales fueron normalizados y optimizados a MP3 estéreo de 112 kb
 ## Teléfonos y PWA
 
 - La disposición recomendada es horizontal 16:9.
-- En horizontal, la cruceta, A/B/C y Start viven en un dock separado debajo del lienzo: nunca tapan enemigos, mecanismos ni objetivos.
-- La cruceta y A/B/C aceptan varios dedos al mismo tiempo, incluido salto diagonal y disparo direccional.
+- En horizontal, el stick analógico, A/B/C y Start viven en un dock separado debajo del lienzo: nunca tapan enemigos, mecanismos ni objetivos.
+- El stick registra ocho direcciones y A/B/C aceptan varios dedos al mismo tiempo, incluido salto diagonal y disparo direccional.
+- En **Opciones** se puede ubicar el stick a la izquierda o a la derecha; la posición inicial es izquierda y la preferencia queda guardada.
 - En vertical aparece una pantalla explícita para girar el teléfono; no se ofrece una versión deformada del juego.
 - `manifest.webmanifest` habilita instalación como aplicación y declara orientación horizontal.
 - `sw.js` conserva la carcasa y almacena cada recurso artístico cuando se usa; los niveles 2 y 3 cargan su arte sólo al comenzar, evitando decodificar toda la campaña en la portada.
