@@ -5,7 +5,7 @@
   class GameUI {
     constructor() {
       this.ids = {};
-      ['titleScreen','pressStartPanel','mainMenu','controlsScreen','settingsScreen','pauseScreen','gameOverScreen','victoryScreen','victoryCode','victoryHeading','campaignProgress','campaignBrief','continueLevel2','hud','healthPips','energyFill','weaponText','segmentKicker','objectiveText','scoreText','comboText','collectibleText','bossHud','bossName','bossFill','bossPhase','segmentCard','toast','subtitle','touchControls','srStatus'].forEach((id) => { this.ids[id] = document.getElementById(id); });
+      ['titleScreen','pressStartPanel','mainMenu','controlsScreen','settingsScreen','pauseScreen','gameOverScreen','victoryScreen','victoryCode','victoryHeading','campaignProgress','campaignBrief','continueLevel2','hud','healthPips','energyFill','specialFill','specialText','weaponText','segmentKicker','objectiveText','scoreText','comboText','collectibleText','bossHud','bossName','bossFill','bossPhase','segmentCard','toast','subtitle','touchControls','srStatus'].forEach((id) => { this.ids[id] = document.getElementById(id); });
       this.toastTimer = 0;
       this.subtitleTimer = 0;
       this.segmentTimer = 0;
@@ -65,7 +65,7 @@
     updateHud(game) {
       if(!game||!game.player)return;const p=game.player;
       let pips='';for(let i=0;i<p.maxHealth;i++)pips+=`<i class="${i>=p.health?'empty':''}" aria-hidden="true"></i>`;this.ids.healthPips.innerHTML=pips;this.ids.healthPips.setAttribute('aria-label',`${Math.max(0,p.health)} de ${p.maxHealth} puntos de salud`);
-      const total=game.collectibleTotal||12;this.ids.energyFill.style.width=`${clampUi(p.energy,0,100)}%`;this.ids.weaponText.textContent=game.weapon?.label||'PELAPAPAS';this.ids.scoreText.textContent=String(game.score).padStart(6,'0');this.ids.comboText.textContent=`×${game.combo.toFixed(1)}`;this.ids.collectibleText.textContent=`${game.collected}/${total}`;
+      const total=game.collectibleTotal||12,special=clampUi(p.specialCharge||0,0,p.specialMax||100),specialPercent=Math.round(special/(p.specialMax||100)*100);this.ids.energyFill.style.width=`${clampUi(p.energy,0,100)}%`;this.ids.specialFill.style.width=`${specialPercent}%`;this.ids.specialText.textContent=specialPercent>=100?'LISTO':`${specialPercent}%`;this.ids.specialText.closest('.super-row')?.classList.toggle('ready',specialPercent>=100);this.ids.weaponText.textContent=game.weapon?.label||'PELAPAPAS';this.ids.scoreText.textContent=String(game.score).padStart(6,'0');this.ids.comboText.textContent=`×${game.combo.toFixed(1)}`;this.ids.collectibleText.textContent=`${game.collected}/${total}`;
       if(game.boss&&game.boss.active){this.showBoss(true);this.ids.bossFill.style.width=`${clampUi(game.boss.hp/game.boss.maxHp*100,0,100)}%`;this.ids.bossPhase.textContent=`FASE ${['I','II','III'][game.boss.phase-1]}`;}
     }
 
@@ -99,11 +99,14 @@
 
   let difficulty='normal';
   const safeSettings=(()=>{try{return JSON.parse(localStorage.getItem('zt-settings')||'{}');}catch{return {};}})();
-  const saveSettings=()=>{try{localStorage.setItem('zt-settings',JSON.stringify({master:audio.masterVolume,music:audio.musicVolume,sfx:audio.sfxVolume,muted:audio.muted,reducedMotion:game.reducedMotion,shakeDisabled:game.screenShakeDisabled}));}catch{ /* file privacy modes may block storage */ }};
+  game.stickSide='left';
+  const saveSettings=()=>{try{localStorage.setItem('zt-settings',JSON.stringify({master:audio.masterVolume,music:audio.musicVolume,sfx:audio.sfxVolume,muted:audio.muted,reducedMotion:game.reducedMotion,shakeDisabled:game.screenShakeDisabled,stickSide:game.stickSide}));}catch{ /* file privacy modes may block storage */ }};
+
+  function applyStickSide(side){game.stickSide=side==='right'?'right':'left';ui.ids.touchControls.classList.toggle('stick-right',game.stickSide==='right');ui.ids.touchControls.classList.toggle('stick-left',game.stickSide!=='right');const button=document.getElementById('stickSideButton');button.setAttribute('aria-pressed',String(game.stickSide==='right'));button.querySelector('b').textContent=game.stickSide==='right'?'DERECHA':'IZQUIERDA';}
 
   function applyStoredSettings(){
     if(Number.isFinite(safeSettings.master))audio.masterVolume=safeSettings.master;if(Number.isFinite(safeSettings.music))audio.musicVolume=safeSettings.music;if(Number.isFinite(safeSettings.sfx))audio.sfxVolume=safeSettings.sfx;
-    audio.muted=!!safeSettings.muted;game.reducedMotion=!!safeSettings.reducedMotion||game.reducedMotion;game.screenShakeDisabled=!!safeSettings.shakeDisabled;
+    audio.muted=!!safeSettings.muted;game.reducedMotion=!!safeSettings.reducedMotion||game.reducedMotion;game.screenShakeDisabled=!!safeSettings.shakeDisabled;applyStickSide(safeSettings.stickSide||'left');
     const values=[['masterVolume','masterOut',audio.masterVolume],['musicVolume','musicOut',audio.musicVolume],['sfxVolume','sfxOut',audio.sfxVolume]];
     values.forEach(([slider,out,value])=>{document.getElementById(slider).value=Math.round(value*100);document.getElementById(out).textContent=`${Math.round(value*100)}%`;});
     setToggle('muteButton',audio.muted);setToggle('motionButton',game.reducedMotion);setToggle('shakeButton',game.screenShakeDisabled);document.body.classList.toggle('reduced-motion',game.reducedMotion);
@@ -136,6 +139,7 @@
   document.getElementById('muteButton').addEventListener('click',()=>{audio.setMuted(!audio.muted);setToggle('muteButton',audio.muted);saveSettings();});
   document.getElementById('motionButton').addEventListener('click',()=>{game.reducedMotion=!game.reducedMotion;setToggle('motionButton',game.reducedMotion);document.body.classList.toggle('reduced-motion',game.reducedMotion);saveSettings();});
   document.getElementById('shakeButton').addEventListener('click',()=>{game.screenShakeDisabled=!game.screenShakeDisabled;setToggle('shakeButton',game.screenShakeDisabled);saveSettings();});
+  document.getElementById('stickSideButton').addEventListener('click',()=>{applyStickSide(game.stickSide==='left'?'right':'left');audio.sfx('menu');saveSettings();ui.toast(`STICK TÁCTIL · ${game.stickSide==='left'?'IZQUIERDA':'DERECHA'}`,1.2);});
 
   window.addEventListener('keydown',(event)=>{
     if((event.code==='KeyT'||event.code==='Enter')&&game.state==='title'){
@@ -156,5 +160,5 @@
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
   window.render_game_to_text=()=>JSON.stringify(game.getTextState(),null,2);
   window.advanceTime=(ms)=>game.advanceTime(ms);
-  window.__ZT_TEST__={game,skipToSegment:(n)=>game.debugSkipTo(n),showInterlude:(n)=>game.debugInterlude(n),showEncounter:(n)=>game.debugEncounter(n),showBossAction:(state,phase)=>game.debugBossAction(state,phase),setBossHp:(hp)=>game.debugBossHp(hp),finishBoss:()=>{game.boss.ritaWindow=true;game.damageBoss(999);return game.getTextState();},collectAll:()=>{game.collectibles.forEach((i)=>i.collected=true);game.collected=game.collectibleTotal||12;ui.updateHud(game);return game.getTextState();},startLevel2:()=>game.beginLevel2(),skipLevel2:(n)=>game.level2.debugSkip(n),showLevel2Puzzle:()=>game.level2.debugPuzzle(),showLevel2Boss:(state)=>game.level2.debugBoss(state),startLevel3:()=>game.beginLevel3(),skipLevel3:(n)=>game.level3.debugSkip(n),showLevel3Echo:()=>game.level3.debugEchoPuzzle(),showLevel3Boss:(state)=>game.level3.debugBoss(state)};
+  window.__ZT_TEST__={game,skipToSegment:(n)=>game.debugSkipTo(n),showInterlude:(n)=>game.debugInterlude(n),showEncounter:(n)=>game.debugEncounter(n),showBossAction:(state,phase)=>game.debugBossAction(state,phase),setBossHp:(hp)=>game.debugBossHp(hp),finishBoss:()=>{game.boss.ritaWindow=true;game.damageBoss(999);return game.getTextState();},collectAll:()=>{game.collectibles.forEach((i)=>i.collected=true);game.collected=game.collectibleTotal||12;ui.updateHud(game);return game.getTextState();},activateSpecial:()=>game.activateSpecial(true),setStickSide:(side)=>{applyStickSide(side);return game.stickSide;},startLevel2:()=>game.beginLevel2(),skipLevel2:(n)=>game.level2.debugSkip(n),showLevel2Puzzle:()=>game.level2.debugPuzzle(),showLevel2Boss:(state)=>game.level2.debugBoss(state),startLevel3:()=>game.beginLevel3(),skipLevel3:(n)=>game.level3.debugSkip(n),showLevel3Echo:()=>game.level3.debugEchoPuzzle(),showLevel3Boss:(state)=>game.level3.debugBoss(state)};
 })();

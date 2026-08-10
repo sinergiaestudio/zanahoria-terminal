@@ -128,11 +128,11 @@
       const maxHealth = this.difficulty === 'easy' ? 7 : 5;
       return {
         x: 175, y: FLOOR - 92, w: 50, h: 92, vx: 0, vy: 0, facing: 1, onGround: true,
-        health: maxHealth, maxHealth, energy: 100, retries: this.difficulty === 'easy' ? 5 : 3,
+        health: maxHealth, maxHealth, energy: 100, specialCharge: 0, specialMax: 100, specialFlash: 0, retries: this.difficulty === 'easy' ? 5 : 3,
         coyote: .1, jumpBuffer: 0, shootBuffer: 0, shootCooldown: 0, shootFlash: 0, guardTimer: 0,
         parryTimer: 0, invulnerable: 0, hurtTimer: 0, landSquash: 0, guarding: false,
         crouching: false, aimX: 1, aimY: 0, muzzleX: 0, muzzleY: 0,
-        defeated: false, prevY: FLOOR - 92
+        defeated: false, prevY: FLOOR - 92, animTime: 0, idleTime: 0
       };
     }
 
@@ -156,6 +156,7 @@
       this.campaignLevel = 1;
       this.weaponIndex = 0;
       this.weapon = WEAPONS[0];
+      this.specialName = 'TORMENTA PELAPAPAS';
       this.lastDamage = { timer:0, label:'', x:0 };
       this.gameTime = 0;
       this.segmentIndex = -1;
@@ -357,7 +358,7 @@
 
     updateIntro(dt) {
       this.cinematicTimer += dt;
-      if (this.input.takePressed('jump') || this.input.takePressed('up') || this.input.takePressed('start') || this.cinematicTimer > 3.8) {
+      if (this.input.takePressed('jump') || this.input.takePressed('up') || this.input.takePressed('special') || this.input.takePressed('start') || this.cinematicTimer > 3.8) {
         this.cinematicStep++; this.cinematicTimer = 0; this.audio.sfx('menu');
         if (this.cinematicStep > 2) this.startPlaying();
       }
@@ -373,7 +374,7 @@
 
     updateInterlude(dt) {
       this.interlude.timer+=dt;
-      const continuePressed=this.input.takePressed('jump')||this.input.takePressed('up')||this.input.takePressed('shoot')||this.input.takePressed('start');
+      const continuePressed=this.input.takePressed('jump')||this.input.takePressed('up')||this.input.takePressed('special')||this.input.takePressed('shoot')||this.input.takePressed('start');
       if((this.interlude.timer>.7&&continuePressed)||this.interlude.timer>9.5)this.finishInterlude();
     }
 
@@ -383,7 +384,7 @@
 
     updateBossIntro(dt) {
       this.cinematicTimer += dt;
-      if (this.input.takePressed('jump') || this.input.takePressed('up') || this.input.takePressed('start') || this.cinematicTimer > 2.6) {
+      if (this.input.takePressed('jump') || this.input.takePressed('up') || this.input.takePressed('special') || this.input.takePressed('start') || this.cinematicTimer > 2.6) {
         this.cinematicStep++; this.cinematicTimer = 0;
         if (this.cinematicStep > 1) {
           this.state = 'playing'; this.boss.active = true; this.boss.state = 'idle';
@@ -428,7 +429,7 @@
     updatePlayer(dt) {
       const p = this.player;
       p.prevY = p.y;
-      p.shootCooldown -= dt; p.shootFlash -= dt; p.invulnerable -= dt; p.hurtTimer -= dt; p.landSquash = Math.max(0, p.landSquash - dt * 4); p.parryTimer -= dt;
+      p.animTime=(p.animTime||0)+dt;p.shootCooldown -= dt; p.shootFlash -= dt; p.specialFlash=Math.max(0,(p.specialFlash||0)-dt); p.invulnerable -= dt; p.hurtTimer -= dt; p.landSquash = Math.max(0, p.landSquash - dt * 4); p.parryTimer -= dt;
       p.energy = Math.min(100, p.energy + (p.guarding ? 4 : 14) * dt);
       const jumpButtonPressed = this.input.takePressed('jump'); const upPressed = this.input.takePressed('up');
       const jumpButtonReleased = this.input.takeReleased('jump'); const upReleased = this.input.takeReleased('up');
@@ -441,6 +442,8 @@
       const left = this.input.isDown('left'); const right = this.input.isDown('right');
       const up = this.input.isDown('up'); const down = this.input.isDown('down');
       const axis = (right ? 1 : 0) - (left ? 1 : 0);
+      p.idleTime=axis?0:(p.idleTime||0)+dt;
+      if(this.input.takePressed('special'))this.activateSpecial();
       p.guarding = this.input.isDown('guard') && p.onGround && p.energy > 0;
       p.crouching = down && p.onGround && !p.guarding;
       if (this.input.takePressed('guard')) p.parryTimer = .17;
@@ -523,6 +526,30 @@
       });
       this.audio.sfx('shoot',weapon.id);
       this.particles.burst(muzzle.x,muzzle.y,weapon.color,weapon.kind==='scatter'?8:5,weapon.kind==='lance'?190:115,'star');
+    }
+
+    gainSpecial(amount) {
+      const p=this.player;if(!p||p.defeated)return 0;const before=p.specialCharge||0;p.specialCharge=clamp(before+amount,0,p.specialMax||100);
+      if(before<100&&p.specialCharge>=100){this.audio.sfx('checkpoint');this.ui.toast(`${this.specialName} · LISTO · A PARA ACTIVAR`,1.8);}
+      return p.specialCharge-before;
+    }
+
+    restoreHealth(amount=1,announce=false) {
+      const p=this.player;if(!p||p.defeated||p.health>=p.maxHealth)return 0;const before=p.health;p.health=Math.min(p.maxHealth,p.health+amount);const healed=p.health-before;
+      if(healed){this.audio.sfx('collect');this.particles.burst(p.x+p.w/2,p.y+p.h/2,'#c7ff39',14,190,'star');if(announce)this.ui.toast(`NUTRIENTE · SALUD +${healed}`,1.2);}
+      return healed;
+    }
+
+    activateSpecial(force=false) {
+      const p=this.player;if(!p||p.defeated)return false;
+      if(!force&&(p.specialCharge||0)<(p.specialMax||100)){this.audio.sfx('empty');this.ui.toast(`SÚPER EN CARGA · ${Math.round(p.specialCharge||0)}%`,.9);return false;}
+      p.specialCharge=0;p.specialFlash=1.1;p.invulnerable=Math.max(p.invulnerable,1.35);this.audio.sfx('launch');this.addTrauma(.58);this.particles.burst(p.x+p.w/2,p.y+p.h/2,this.campaignLevel===3?'#91f8ff':this.campaignLevel===2?'#ff9a35':'#ff2f8a',34,410,'star');
+      if(this.campaignLevel===3&&this.level3){this.level3.activateSpecial();return true;}
+      if(this.campaignLevel===2&&this.level2){this.level2.activateSpecial();return true;}
+      for(let i=0;i<18;i++){const angle=i/18*Math.PI*2,speed=620+(i%3)*95;this.bullets.acquire({x:p.x+p.w/2,y:p.y+34,w:24,h:10,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:1.15,owner:'player',damage:6,color:i%2?'#ff2f8a':'#c7ff39',kind:'special',polarity:0,parried:false,pierce:2});}
+      for(const enemy of this.enemies)if(!enemy.defeated&&Math.abs(enemy.x-p.x)<720)this.damageEnemy(enemy,7);
+      if(this.boss.active&&this.boss.vulnerable)this.damageBoss(14);
+      this.ui.toast('TORMENTA PELAPAPAS · ÁREA DESPEJADA',1.7);return true;
     }
 
     getMuzzlePoint(p,aim) {
@@ -649,7 +676,7 @@
       e.hp-=amount;e.hurt=.16;e.state='hurt';e.timer=.18;e.blocking=false;
       this.audio.sfx('enemyHit');this.particles.burst(e.x+e.w/2,e.y+e.h/2,e.type==='pigeon'?'#c9d0e6':'#ff7d38',9,190,e.type==='pigeon'?'square':'star');
       this.addTrauma(.14);this.addScore(80);
-      if(e.hp<=0){e.defeated=true;this.kills++;this.combo=clamp(this.combo+.25,1,5);this.comboTimer=3;this.addScore(Math.round(250*this.combo));this.audio.sfx('defeat');this.particles.burst(e.x+e.w/2,e.y+e.h/2,e.type==='pigeon'?'#e5e8f3':'#c7ff39',16,270,e.type==='pigeon'?'square':'star');}
+      if(e.hp<=0){e.defeated=true;this.kills++;this.gainSpecial(3);this.combo=clamp(this.combo+.25,1,5);this.comboTimer=3;this.addScore(Math.round(250*this.combo));this.audio.sfx('defeat');this.particles.burst(e.x+e.w/2,e.y+e.h/2,e.type==='pigeon'?'#e5e8f3':'#c7ff39',16,270,e.type==='pigeon'?'square':'star');}
     }
 
     damagePlayer(amount, sourceX, sourceLabel) {
@@ -675,11 +702,11 @@
     gameOver() { this.state='gameover';this.ui.showGameplay(false);this.ui.showGameOver(true);this.audio.setTheme('menu'); }
 
     updateCollectibles() {
-      for(const item of this.collectibles){if(!item.collected&&overlap(this.player,item)){item.collected=true;this.collected++;this.addScore(500);this.audio.sfx('collect');this.particles.burst(item.x+12,item.y+16,'#c7ff39',16,230,'star');this.ui.toast(`ENCURTIDO ILEGAL ${this.collected}/${this.collectibleTotal}`,1.3);}}
+      for(const item of this.collectibles){if(!item.collected&&overlap(this.player,item)){item.collected=true;this.collected++;const healed=this.restoreHealth(1),charged=this.gainSpecial(20);this.addScore(500);this.audio.sfx('collect');this.particles.burst(item.x+12,item.y+16,'#c7ff39',16,230,'star');this.ui.toast(`ENCURTIDO ${this.collected}/${this.collectibleTotal} · ${healed?'SALUD +1 · ':''}SÚPER +${Math.round(charged)}%`,1.45);}}
     }
 
     updateCrates(dt) { this.crates.forEach((c)=>{c.hit=Math.max(0,c.hit-dt);}); }
-    damageCrate(crate) { crate.hp--;crate.hit=.15;this.addScore(35);this.particles.burst(crate.x+crate.w/2,crate.y+crate.h/2,crate.kind==='neon'?'#ff2f8a':'#b88a55',9,180,'square');if(crate.hp<=0){crate.destroyed=true;this.addScore(150);this.audio.sfx('defeat');this.player.energy=Math.min(100,this.player.energy+20);this.ui.toast('PROPIEDAD PRIVADA REINTERPRETADA · +CARGA',1.2);}}
+    damageCrate(crate) { crate.hp--;crate.hit=.15;this.addScore(35);this.particles.burst(crate.x+crate.w/2,crate.y+crate.h/2,crate.kind==='neon'?'#ff2f8a':'#b88a55',9,180,'square');if(crate.hp<=0){crate.destroyed=true;this.addScore(150);this.audio.sfx('defeat');this.player.energy=Math.min(100,this.player.energy+20);this.gainSpecial(8);this.ui.toast('CAJÓN RECICLADO · CARGA +20 · SÚPER +8%',1.2);}}
     addScore(points){this.score+=Math.round(points*this.combo);}
 
     spawnEncounterWave(encounter) {
@@ -900,8 +927,8 @@
       // isolate each connected pose and place its real lowest opaque pixel on
       // the physics floor, instead of anchoring the empty cell rectangle.
       const crops=[[40,320],[58,315],[78,318],[110,321],[5,223],[10,256],[60,268],[20,265],[-45,192],[-45,213],[-45,231],[-45,204]];
-      const [top,bottomCrop]=crops[frame],sy=row*ch+top,sh=bottomCrop-top,scale=p.guarding?.67:.64,dw=cw*scale,dh=sh*scale,x=p.x-this.camera.x+p.w/2,bottom=p.y+p.h+4;
-      ZT.draw.shadow(ctx,x,p.y+p.h+5,dw*.3,.34);ctx.save();ctx.globalAlpha=p.invulnerable>0&&Math.floor(this.time*18)%2===0?.42:1;ctx.translate(x,bottom);ctx.scale(p.facing||1,1);ctx.filter=p.hurtTimer>0?'brightness(1.55) saturate(.7)':'brightness(1.12) saturate(1.12) contrast(1.03) drop-shadow(0 5px 3px rgba(3,2,8,.72))';ctx.drawImage(image,col*cw,sy,cw,sh,-dw/2,-dh,dw,dh);ctx.restore();return true;
+      const [top,bottomCrop]=crops[frame],sy=row*ch+top,sh=bottomCrop-top,scale=p.guarding?.67:.64,dw=cw*scale,dh=sh*scale,x=p.x-this.camera.x+p.w/2,moving=p.onGround&&Math.abs(p.vx)>45,runPhase=(p.animTime||this.time)*12,idlePhase=(p.animTime||this.time)*2.1,bob=moving?Math.abs(Math.sin(runPhase))*4:Math.sin(idlePhase)*1.4,lean=moving?clamp(p.vx/330,-1,1)*-.035:Math.sin(idlePhase*.55)*.008,squash=p.landSquash>0?Math.min(.08,p.landSquash*.08):0,breath=!moving&&p.onGround?Math.sin(idlePhase)*.012:0,bottom=p.y+p.h+4+bob;
+      ZT.draw.shadow(ctx,x,p.y+p.h+5,dw*.3*(1+squash),.34);ctx.save();ctx.globalAlpha=p.invulnerable>0&&Math.floor(this.time*18)%2===0?.42:1;ctx.translate(x,bottom);ctx.rotate(lean*(p.facing||1));ctx.scale((p.facing||1)*(1+squash-breath*.4),1-squash+breath);ctx.filter=p.specialFlash>0?'brightness(1.65) saturate(1.35) drop-shadow(0 0 14px #c7ff39)':p.hurtTimer>0?'brightness(1.55) saturate(.7)':'brightness(1.12) saturate(1.12) contrast(1.03) drop-shadow(0 5px 3px rgba(3,2,8,.72))';ctx.drawImage(image,col*cw,sy,cw,sh,-dw/2,-dh,dw,dh);ctx.restore();return true;
     }
 
     drawAimGuide(ctx) {
@@ -948,7 +975,7 @@
     }
 
     drawGeneratedRita(ctx) {
-      const image=this.art.ritaAnim,r=this.rita;if(!image||!image.complete||!image.naturalWidth)return false;let frame=0;if(r.state==='run')frame=1;else if(r.state==='slide')frame=2;else if(r.state==='attack')frame=3;else if(r.state==='parry')frame=4;else if(r.state==='tether')frame=5;else if(r.state==='air')frame=6;else if(r.state==='victory')frame=7;const cw=image.naturalWidth/4,ch=image.naturalHeight/2,col=frame%4,row=Math.floor(frame/4),dw=225,dh=dw*(ch/cw),x=r.x-this.camera.x+r.w/2,bottom=r.y+r.h+10,flip=r.dir||1;ZT.draw.shadow(ctx,x,r.y+r.h+5,52,.3);ctx.save();ctx.translate(x,bottom);ctx.scale(flip,1);ctx.filter='brightness(1.06) saturate(1.08) drop-shadow(0 6px 4px rgba(3,2,8,.72))';ctx.drawImage(image,col*cw,row*ch,cw,ch,-dw/2,-dh,dw,dh);ctx.restore();return true;
+      const image=this.art.ritaAnim,r=this.rita;if(!image||!image.complete||!image.naturalWidth)return false;let frame=0;if(r.state==='run')frame=1;else if(r.state==='slide')frame=2;else if(r.state==='attack')frame=3;else if(r.state==='parry')frame=4;else if(r.state==='tether')frame=5;else if(r.state==='air')frame=6;else if(r.state==='victory')frame=7;const cw=image.naturalWidth/4,ch=image.naturalHeight/2,col=frame%4,row=Math.floor(frame/4),moving=r.state==='run',phase=this.time*(moving?13:2.15),bob=moving?Math.abs(Math.sin(phase))*5:Math.sin(phase)*1.7,breath=!moving&&r.onGround!==false?Math.sin(phase)*.012:0,lean=moving?-.035*(r.dir||1):Math.sin(phase*.5)*.008,dw=225,dh=dw*(ch/cw),x=r.x-this.camera.x+r.w/2,bottom=r.y+r.h+10+bob,flip=r.dir||1;ZT.draw.shadow(ctx,x,r.y+r.h+5,52*(1-Math.min(.12,bob/55)),.3);ctx.save();ctx.translate(x,bottom);ctx.rotate(lean);ctx.scale(flip*(1-breath*.35),1+breath);ctx.filter=r.state==='attack'||r.state==='tether'?'brightness(1.16) saturate(1.18) drop-shadow(0 0 9px rgba(69,231,255,.5))':'brightness(1.06) saturate(1.08) drop-shadow(0 6px 4px rgba(3,2,8,.72))';ctx.drawImage(image,col*cw,row*ch,cw,ch,-dw/2,-dh,dw,dh);ctx.restore();return true;
     }
 
     drawGeneratedCrate(ctx,crate) {
@@ -1077,7 +1104,11 @@
     }
 
     drawCinematicCard(ctx,data) {
-      ctx.save();ctx.fillStyle='rgba(7,3,14,.78)';ctx.fillRect(0,0,W,H);ctx.translate(W/2,H/2);ctx.rotate(-.01);ctx.fillStyle='rgba(16,9,29,.96)';ctx.strokeStyle=data.color;ctx.lineWidth=3;roundedRect(ctx,-430,-160,860,320,10);ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;roundedRect(ctx,-417,-147,834,294,7);ctx.stroke();ctx.textAlign='left';ctx.fillStyle=data.color;ctx.font='800 13px Segoe UI';ctx.fillText(data.tag,-382,-104);ctx.fillStyle='#fff5d9';ctx.font='900 50px Impact';ctx.fillText(data.title,-382,-30);ctx.font='600 18px Segoe UI';this.wrapText(ctx,data.body,-382,18,730,28);ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,.62)';ctx.font='700 12px Segoe UI';ctx.fillText('A / T  ·  CONTINUAR',382,120);ctx.restore();
+      const step=(this.campaignLevel===2?this.level2?.introStep:this.campaignLevel===3?this.level3?.introStep:this.cinematicStep)||0,chapter=String((this.campaignLevel||1)).padStart(2,'0');ctx.save();ctx.fillStyle='rgba(4,3,11,.86)';ctx.fillRect(0,0,W,H);const glow=ctx.createRadialGradient(W*.2,H*.48,20,W*.2,H*.48,540);glow.addColorStop(0,`${data.color}2b`);glow.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='rgba(12,8,23,.97)';ctx.beginPath();ctx.moveTo(88,76);ctx.lineTo(1115,76);ctx.lineTo(1192,153);ctx.lineTo(1192,624);ctx.lineTo(165,624);ctx.lineTo(88,547);ctx.closePath();ctx.fill();ctx.strokeStyle=data.color;ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(110,102);ctx.lineTo(1092,102);ctx.lineTo(1165,175);ctx.lineTo(1165,598);ctx.lineTo(188,598);ctx.lineTo(110,520);ctx.closePath();ctx.stroke();
+      ctx.fillStyle=data.color;ctx.fillRect(88,76,18,471);ctx.fillStyle='rgba(255,255,255,.035)';ctx.fillRect(106,76,246,471);ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,.16)';ctx.font='900 170px Impact';ctx.fillText(chapter,128,290);ctx.fillStyle=data.color;ctx.font='900 11px Segoe UI';ctx.fillText('Z//EXPEDIENTE DE RUTA',145,348);ctx.fillStyle='#fff5d9';ctx.font='900 25px Impact';ctx.fillText(`SECUENCIA ${step+1}/3`,145,382);ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(148,420);ctx.lineTo(310,420);ctx.stroke();for(let i=0;i<3;i++){ctx.fillStyle=i<=step?data.color:'#302a3b';ctx.beginPath();ctx.arc(148+i*81,420,i===step?10:7,0,Math.PI*2);ctx.fill();}
+      ctx.fillStyle=data.color;ctx.font='850 12px Segoe UI';ctx.fillText(data.tag,400,156);ctx.fillStyle='#fff5d9';ctx.font='900 49px Impact';this.wrapText(ctx,data.title,400,224,700,51);ctx.fillStyle='rgba(255,245,217,.76)';ctx.font='650 18px Segoe UI';this.wrapText(ctx,data.body,400,360,690,29);
+      ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(352,547,840,77);ctx.fillStyle=data.color;ctx.fillRect(352,547,840,3);ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,.46)';ctx.font='800 10px Segoe UI';ctx.fillText('ARCHIVO NARRATIVO · LA RUTA SE ACTUALIZA ENTRE MISIONES',384,579);ctx.textAlign='right';ctx.fillStyle='#fff5d9';ctx.font='900 12px Segoe UI';ctx.fillText('A / S / T · CONTINUAR',1150,603);ctx.restore();
     }
 
     drawEndingVignette(ctx) {
@@ -1093,7 +1124,7 @@
       const liveBullets=[];this.bullets.forEachActive((b)=>{if(liveBullets.length<10)liveBullets.push({owner:b.owner,kind:b.kind,x:Math.round(b.x),y:Math.round(b.y),vx:Math.round(b.vx),vy:Math.round(b.vy)});});
       return {
         state:this.state,segment:this.segmentIndex>=0?SEGMENTS[this.segmentIndex].name:'PORTADA',objective:this.segmentIndex>=0?SEGMENTS[this.segmentIndex].objective:'Presioná Start',
-        player:{x:Math.round(this.player.x),y:Math.round(this.player.y),health:this.player.health,maxHealth:this.player.maxHealth,energy:Math.round(this.player.energy),grounded:this.player.onGround,crouching:this.player.crouching,guarding:this.player.guarding,aim:{x:Number(this.player.aimX.toFixed(2)),y:Number(this.player.aimY.toFixed(2))},muzzle:{x:Math.round(this.player.muzzleX),y:Math.round(this.player.muzzleY)},retries:this.player.retries},
+        player:{x:Math.round(this.player.x),y:Math.round(this.player.y),health:this.player.health,maxHealth:this.player.maxHealth,energy:Math.round(this.player.energy),special:Math.round(this.player.specialCharge||0),specialName:this.specialName,grounded:this.player.onGround,crouching:this.player.crouching,guarding:this.player.guarding,aim:{x:Number(this.player.aimX.toFixed(2)),y:Number(this.player.aimY.toFixed(2))},muzzle:{x:Math.round(this.player.muzzleX),y:Math.round(this.player.muzzleY)},retries:this.player.retries},
         weapon:{id:this.weapon.id,label:this.weapon.label,projectile:this.weapon.kind},projectiles:liveBullets,
         hazards:this.hazards.map((h)=>({type:h.type,x:h.x,active:h.active,telegraph:h.telegraph})),
         progress:{score:this.score,combo:Number(this.combo.toFixed(1)),kills:this.kills,collectibles:`${this.collected}/${this.collectibleTotal}`,checkpoint:this.checkpoint.active,time:Number(this.gameTime.toFixed(1)),worldWidth:WORLD_WIDTH,completion:Number((this.player.x/WORLD_WIDTH*100).toFixed(1)),enemyCount:this.enemies.length},
