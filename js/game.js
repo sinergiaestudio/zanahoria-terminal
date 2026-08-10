@@ -249,7 +249,7 @@
       this.state = 'intro';
       this.cinematicStep = 0;
       this.cinematicTimer = 0;
-      this.audio.unlock(); this.audio.setTheme('shop'); this.audio.sfx('start');
+      this.audio.setMusicTrack('level1');this.audio.unlock(); this.audio.setTheme('shop'); this.audio.sfx('start');
       this.ui.showGameplay(false);
       this.input.reset();
     }
@@ -285,7 +285,7 @@
     }
 
     returnToTitle() {
-      this.state = 'title'; this.audio.setTheme('menu'); this.resetWorld(); this.ui.showTitle(); this.input.reset();
+      this.state = 'title'; this.audio.setMusicTrack('intro');this.audio.setTheme('menu'); this.resetWorld(); this.ui.showTitle(); this.input.reset();
     }
 
     restartLevel() {

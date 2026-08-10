@@ -72,7 +72,7 @@
     }
 
     begin(){
-      const g=this.game;this.loadArt();this.reset();g.campaignLevel=2;g.collectibleTotal=8;g.player=g.makePlayer();g.player.x=190;g.player.y=FLOOR-g.player.h;g.player.onGround=true;g.platforms=this.platforms;g.enemies=this.enemies;g.crates=[];g.collectibles=[];g.hazards=[];g.weapon=this.weapon;g.weaponIndex=0;g.gameTime=0;g.kills=0;g.collected=0;g.combo=1;g.comboTimer=0;g.checkpoint={active:false,x:190,y:FLOOR-g.player.h};g.boss.active=false;g.rita=this.rita;g.bullets.clear();g.particles.clear();g.camera.x=0;g.lastDamage={timer:0,label:'',x:0};g.state='level2Intro';this.introStep=0;this.introTimer=0;g.ui.showGameplay(false);g.ui.showBoss(false);g.audio.setTheme('train');g.input.reset();
+      const g=this.game;this.loadArt();this.reset();g.campaignLevel=2;g.collectibleTotal=8;g.player=g.makePlayer();g.player.x=190;g.player.y=FLOOR-g.player.h;g.player.onGround=true;g.platforms=this.platforms;g.enemies=this.enemies;g.crates=[];g.collectibles=[];g.hazards=[];g.weapon=this.weapon;g.weaponIndex=0;g.gameTime=0;g.kills=0;g.collected=0;g.combo=1;g.comboTimer=0;g.checkpoint={active:false,x:190,y:FLOOR-g.player.h};g.boss.active=false;g.rita=this.rita;g.bullets.clear();g.particles.clear();g.camera.x=0;g.lastDamage={timer:0,label:'',x:0};g.state='level2Intro';this.introStep=0;this.introTimer=0;g.ui.showGameplay(false);g.ui.showBoss(false);g.audio.setMusicTrack('level2');g.audio.setTheme('train');g.input.reset();
     }
 
     respawn(fromGameOver=false){
