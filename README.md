@@ -6,7 +6,7 @@ Jugá online: **https://sinergiaestudio.github.io/zanahoria-terminal/**
 
 Videojuego 2D completo para navegador protagonizado por Zana y Rita. La campaña incluye tres niveles extensos: la fuga nocturna hasta Don Bigotes, el Expreso Fermentado con La Interventora pH y El Jardín que Recuerda, una misión mayor basada en duplicación temporal, cultivo del escenario, corrientes, persecución y Madre Micelia.
 
-El proyecto es estático, no usa backend, paquetes, claves, servicios pagos ni recursos remotos. Combina fondos y personajes ilustrados originales con efectos, colisiones y animación en Canvas; el audio original se sintetiza con Web Audio API.
+El proyecto es estático, no usa backend, paquetes, claves, servicios pagos ni recursos remotos. Combina fondos y personajes ilustrados originales con efectos, colisiones y animación en Canvas; cuatro canciones MP3 acompañan la campaña y Web Audio API conserva efectos y música procedural de respaldo.
 
 ## Ejecutar
 
@@ -79,6 +79,15 @@ Los enemigos son Caracol Archivista, Avispa Podadora, Sapo Sifón y Semilla Mím
 
 La campaña incluye coleccionables propios por nivel, puntuación, combo, reintentos, dificultades Normal/Fácil, pausa, reinicio de checkpoint, Game Over y pantallas de avance y victoria.
 
+## Banda sonora
+
+- **Intro — Zanahoria Terminal:** portada y menú principal.
+- **Zana en la verdulería:** Nivel 1 completo.
+- **Zana en Mercado Lluvia:** Nivel 2 completo.
+- **Callejón de Contenedores:** Nivel 3 completo.
+
+Los cuatro originales fueron normalizados y optimizados a MP3 estéreo de 112 kbps. El paquete pasó de 22,79 MB a 13,65 MB sin recortar las canciones. La intro se solicita al activar el audio; cada tema de nivel se descarga recién al entrar a su misión, se reproduce en bucle y utiliza un fundido de 1,15 segundos al cambiar. Si el navegador rechaza o no puede decodificar un archivo, el sintetizador procedural continúa automáticamente.
+
 ## Accesibilidad
 
 - Textos de alto contraste y estado expresado con texto además de color.
@@ -100,6 +109,7 @@ La campaña incluye coleccionables propios por nivel, puntuación, combo, reinte
 - En vertical aparece una pantalla explícita para girar el teléfono; no se ofrece una versión deformada del juego.
 - `manifest.webmanifest` habilita instalación como aplicación y declara orientación horizontal.
 - `sw.js` conserva la carcasa y almacena cada recurso artístico cuando se usa; los niveles 2 y 3 cargan su arte sólo al comenzar, evitando decodificar toda la campaña en la portada.
+- La banda sonora también usa carga diferida: nunca descarga simultáneamente las cuatro canciones en una visita nueva.
 
 ## Publicar en GitHub Pages
 
@@ -127,7 +137,8 @@ Zanahoria Terminal/
 ├── sw.js              # Caché progresiva y modo instalable
 ├── assets/
 │   ├── images/         # Fondos ilustrados de verdulería, ciudad y arena
-│   └── sprites/        # Zana, enemigos, jefe, Rita y utilería
+│   ├── sprites/        # Zana, enemigos, jefe, Rita y utilería
+│   └── audio/          # Intro y una canción MP3 optimizada por nivel
 ├── css/
 │   └── styles.css      # Dirección visual, interfaz y responsive
 └── js/
@@ -147,13 +158,13 @@ Zanahoria Terminal/
 - Física con delta fijo, colisiones por barrido vertical y cámara con anticipación.
 - Pools reutilizables para proyectiles y partículas.
 - Pausa automática al perder visibilidad.
-- Carga diferida de los paquetes artísticos de los niveles 2 y 3.
+- Carga diferida de los paquetes artísticos de los niveles 2 y 3 y de cada canción de campaña.
 - Banda sonora procedural por misión con percusión, armonías y ambientes diferenciados para tren, riego, jardín, persecución y jefes.
 - Caché de aplicación progresiva: no precarga decenas de megabytes que el jugador todavía no visitó.
 - Estado de QA legible mediante `window.render_game_to_text()` y avance determinista mediante `window.advanceTime(ms)`.
 
 ## Créditos y licencia
 
-Diseño, código, dirección artística, ilustraciones, narrativa y audio procedural originales. Autoría: **Ariel Marcelo Gómez**.
+Diseño, código, dirección artística, ilustraciones, narrativa, banda sonora suministrada y audio procedural. Autoría: **Ariel Marcelo Gómez**.
 
 Distribuido bajo la licencia MIT incluida en `LICENSE`.

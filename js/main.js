@@ -111,7 +111,7 @@
 
   function setToggle(id,value){const button=document.getElementById(id);button.setAttribute('aria-pressed',String(value));button.querySelector('b').textContent=value?'SÍ':'NO';}
 
-  function activateStart(){audio.unlock();audio.setTheme('menu');audio.sfx('menu');ui.showMainMenu();}
+  function activateStart(){audio.setMusicTrack('intro',true);audio.unlock();audio.setTheme('menu');audio.sfx('menu');ui.showMainMenu();}
   document.getElementById('pressStart').addEventListener('click',activateStart);
   document.getElementById('startGame').addEventListener('click',()=>game.beginIntro(difficulty));
   document.getElementById('difficultyButton').addEventListener('click',()=>{difficulty=difficulty==='normal'?'easy':'normal';document.getElementById('difficultyLabel').textContent=difficulty==='normal'?'NORMAL':'FÁCIL';audio.sfx('menu');ui.toast(difficulty==='easy'?'FÁCIL · 7 de salud y 5 reintentos':'NORMAL · 5 de salud y 3 reintentos',1.6);});

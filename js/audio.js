@@ -16,6 +16,16 @@
       this.step = 0;
       this.nextNote = 0;
       this.noiseBuffer = null;
+      this.recordedTracks = {
+        intro: { src:'assets/audio/intro.mp3', label:'INTRO · ZANAHORIA TERMINAL' },
+        level1: { src:'assets/audio/level1-verduleria.mp3', label:'NIVEL 1 · ZANA EN LA VERDULERÍA' },
+        level2: { src:'assets/audio/level2-mercado-lluvia.mp3', label:'NIVEL 2 · MERCADO LLUVIA' },
+        level3: { src:'assets/audio/level3-contenedores.mp3', label:'NIVEL 3 · CALLEJÓN DE CONTENEDORES' }
+      };
+      this.recordedStates = new Map();
+      this.requestedTrack = 'intro';
+      this.recordedFadeSeconds = 1.15;
+      this.recordedLastUpdate = 0;
       this.themes = {
         menu: { bpm: 86, bass: [55, 0, 55, 65.4, 0, 73.4, 49, 0], lead: [220, 261.6, 293.7, 0, 329.6, 293.7, 261.6, 196] },
         shop: { bpm: 112, bass: [73.4, 73.4, 0, 87.3, 65.4, 0, 65.4, 98], lead: [293.7, 0, 349.2, 392, 0, 349.2, 293.7, 261.6] },
@@ -30,6 +40,7 @@
         mycelia: { bpm: 148, bass: [41.2, 61.7, 82.4, 46.2, 43.7, 65.4, 87.3, 49], lead: [164.8, 246.9, 329.6, 493.9, 174.6, 261.6, 349.2, 523.3] },
         victory: { bpm: 104, bass: [65.4, 82.4, 98, 130.8, 98, 110, 130.8, 164.8], lead: [392, 493.9, 587.3, 784, 659.3, 587.3, 523.3, 784] }
       };
+      document.addEventListener('visibilitychange',()=>this.handleRecordedVisibility());
     }
 
     unlock() {
@@ -48,6 +59,7 @@
         this.nextNote = this.ctx.currentTime + .04;
       }
       if (this.ctx.state === 'suspended') this.ctx.resume();
+      this.setMusicTrack(this.requestedTrack, this.recordedStates.size===0);
     }
 
     makeNoiseBuffer() {
@@ -63,6 +75,7 @@
       this.master.gain.setTargetAtTime(this.muted ? 0 : this.masterVolume, now, .015);
       this.music.gain.setTargetAtTime(this.musicVolume * .48, now, .08);
       this.sfxBus.gain.setTargetAtTime(this.sfxVolume * .5, now, .02);
+      this.applyRecordedVolumes();
     }
 
     setVolumes(master, music, sfx) {
@@ -73,6 +86,55 @@
     }
 
     setMuted(value) { this.muted = value; this.applyVolumes(); }
+
+    ensureRecordedTrack(id) {
+      if(this.recordedStates.has(id))return this.recordedStates.get(id);
+      const config=this.recordedTracks[id];if(!config)return null;
+      const audio=new Audio();audio.preload=id==='intro'?'metadata':'none';audio.loop=true;audio.playsInline=true;audio.setAttribute('playsinline','');audio.src=config.src;
+      const state={id,audio,label:config.label,gain:0,target:0,error:false,blocked:false};
+      audio.addEventListener('error',()=>{state.error=true;});
+      audio.addEventListener('canplay',()=>{state.error=false;});
+      this.recordedStates.set(id,state);return state;
+    }
+
+    setMusicTrack(id,immediate=false) {
+      if(!this.recordedTracks[id])return;
+      this.requestedTrack=id;const next=this.ensureRecordedTrack(id);
+      for(const state of this.recordedStates.values()){state.target=state===next?1:0;if(immediate)state.gain=state.target;}
+      this.applyRecordedVolumes();
+      if(!this.ctx||document.hidden)return;
+      const play=next.audio.play();next.blocked=false;
+      if(play&&typeof play.catch==='function')play.catch(()=>{next.blocked=true;});
+    }
+
+    applyRecordedVolumes() {
+      const base=this.muted?0:Math.min(1,this.masterVolume*this.musicVolume*.82);
+      for(const state of this.recordedStates.values()){state.audio.muted=this.muted;state.audio.volume=Math.max(0,Math.min(1,base*state.gain));}
+    }
+
+    handleRecordedVisibility() {
+      if(document.hidden){for(const state of this.recordedStates.values())state.audio.pause();return;}
+      if(this.ctx)this.setMusicTrack(this.requestedTrack,true);
+    }
+
+    updateRecordedMusic() {
+      if(!this.recordedStates.size)return false;
+      const now=performance.now(),dt=this.recordedLastUpdate?Math.min(.1,(now-this.recordedLastUpdate)/1000):0;this.recordedLastUpdate=now;
+      const delta=this.recordedFadeSeconds>0?dt/this.recordedFadeSeconds:1;
+      for(const state of this.recordedStates.values()){
+        if(state.gain<state.target)state.gain=Math.min(state.target,state.gain+delta);
+        else if(state.gain>state.target)state.gain=Math.max(state.target,state.gain-delta);
+        if(state.target===0&&state.gain<=.001&&!state.audio.paused)state.audio.pause();
+      }
+      this.applyRecordedVolumes();
+      const active=this.recordedStates.get(this.requestedTrack);
+      return !!(active&&!active.error&&!active.blocked);
+    }
+
+    getMusicState() {
+      const active=this.recordedStates.get(this.requestedTrack);
+      return{requested:this.requestedTrack,label:active?.label||this.recordedTracks[this.requestedTrack]?.label||'',source:active?.audio.currentSrc||active?.audio.src||'',paused:active?active.audio.paused:true,currentTime:active?Number(active.audio.currentTime.toFixed(2)):0,gain:active?Number(active.gain.toFixed(3)):0,volume:active?Number(active.audio.volume.toFixed(3)):0,muted:active?.audio.muted||false,readyState:active?.audio.readyState||0,error:!!active?.error,blocked:!!active?.blocked,loaded:[...this.recordedStates.keys()]};
+    }
 
     setTheme(theme) {
       if (!this.themes[theme] || theme === this.theme) return;
@@ -165,7 +227,9 @@
     }
 
     update() {
-      if (!this.ctx || this.ctx.state !== 'running' || this.muted) return;
+      if (!this.ctx) return;
+      const recordedPlaying=this.updateRecordedMusic();
+      if (this.ctx.state !== 'running' || this.muted || recordedPlaying) return;
       const theme = this.themes[this.theme];
       const beat = 60 / theme.bpm / 2;
       while (this.nextNote < this.ctx.currentTime + .12) {
