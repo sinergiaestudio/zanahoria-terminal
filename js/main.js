@@ -5,7 +5,7 @@
   class GameUI {
     constructor() {
       this.ids = {};
-      ['titleScreen','pressStartPanel','mainMenu','controlsScreen','settingsScreen','pauseScreen','gameOverScreen','victoryScreen','victoryCode','victoryHeading','campaignProgress','continueLevel2','hud','healthPips','energyFill','weaponText','segmentKicker','objectiveText','scoreText','comboText','collectibleText','bossHud','bossName','bossFill','bossPhase','segmentCard','toast','subtitle','touchControls','srStatus'].forEach((id) => { this.ids[id] = document.getElementById(id); });
+      ['titleScreen','pressStartPanel','mainMenu','controlsScreen','settingsScreen','pauseScreen','gameOverScreen','victoryScreen','victoryCode','victoryHeading','campaignProgress','campaignBrief','continueLevel2','hud','healthPips','energyFill','weaponText','segmentKicker','objectiveText','scoreText','comboText','collectibleText','bossHud','bossName','bossFill','bossPhase','segmentCard','toast','subtitle','touchControls','srStatus'].forEach((id) => { this.ids[id] = document.getElementById(id); });
       this.toastTimer = 0;
       this.subtitleTimer = 0;
       this.segmentTimer = 0;
@@ -49,7 +49,16 @@
       this.announce(`${segment.name}. ${segment.objective}`);
     }
 
-    toast(text,duration) { clearTimeout(this.toastTimer);this.ids.toast.textContent=text;this.ids.toast.classList.add('show');this.toastTimer=setTimeout(()=>this.ids.toast.classList.remove('show'),(duration||2)*1000); }
+    toast(text,duration) {
+      clearTimeout(this.toastTimer);
+      const parts=String(text).split('·').map((part)=>part.trim()).filter(Boolean);
+      const tag=document.createElement('small');tag.textContent=parts.shift()||'SISTEMA';
+      const message=document.createElement('strong');message.textContent=parts.join(' · ')||tag.textContent;
+      if(!parts.length)tag.textContent='Z//SISTEMA';
+      this.ids.toast.replaceChildren(tag,message);
+      this.ids.toast.classList.add('show');
+      this.toastTimer=setTimeout(()=>this.ids.toast.classList.remove('show'),(duration||2)*1000);
+    }
     subtitle(speaker,text,duration) { clearTimeout(this.subtitleTimer);this.ids.subtitle.innerHTML=`<b>${speaker}:</b> ${text}`;this.ids.subtitle.classList.add('show');this.subtitleTimer=setTimeout(()=>this.ids.subtitle.classList.remove('show'),(duration||3)*1000);this.announce(`${speaker}: ${text}`); }
     announce(text){this.ids.srStatus.textContent='';requestAnimationFrame(()=>{this.ids.srStatus.textContent=text;});}
 
@@ -68,6 +77,11 @@
       this.ids.continueLevel2.classList.toggle('is-hidden',finalLevel);
       this.ids.continueLevel2.textContent=level===2?'CONTINUAR · NIVEL 03':'CONTINUAR · NIVEL 02';
       const campaignNames=['DON BIGOTES','INTERVENTORA pH','MADRE MICELIA'];this.ids.campaignProgress.innerHTML=campaignNames.map((name,index)=>`<span class="${index<level?'complete':index===level?'next':''}"><i>${index<level?'✓':index+1}</i><b>${name}</b><small>${index<level?'SUPERADO':index===level?'PRÓXIMO':'BLOQUEADO'}</small></span>`).join('');
+      const briefs=[
+        '<b>SIGUIENTE PARADA · EL EXPRESO FERMENTADO</b><span>Don Bigotes dejó una ruta de contrabando. Zana y Rita suben a un tren-laboratorio: la Interventora pH controla la salida mediante polaridades, cámaras y protocolos de aduana.</span>',
+        '<b>SIGUIENTE PARADA · EL JARDÍN QUE RECUERDA</b><span>El reactor del tren abre una vía subterránea. Allí, Madre Micelia archiva las decisiones borradas de la ciudad. El Cronorregador cambia el terreno; Rita completa los enlaces.</span>',
+        '<b>RUTA COMPLETA · LA MEMORIA QUEDA LIBRE</b><span>Mercado, tren y jardín vuelven a conectarse. Los recuerdos dejan de ser inventario y la ciudad conserva una salida que antes no existía.</span>'
+      ];this.ids.campaignBrief.innerHTML=briefs[level-1];
       document.getElementById('finalScore').textContent=game.score.toLocaleString('es-AR');
       const mins=Math.floor(game.gameTime/60),secs=Math.floor(game.gameTime%60);document.getElementById('finalTime').textContent=`${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
       document.getElementById('finalEnemies').textContent=game.kills;document.getElementById('finalCollectibles').textContent=`${game.collected}/${total}`;

@@ -61,7 +61,7 @@
       if (!this.ctx) return;
       const now = this.ctx.currentTime;
       this.master.gain.setTargetAtTime(this.muted ? 0 : this.masterVolume, now, .015);
-      this.music.gain.setTargetAtTime(this.musicVolume * .42, now, .02);
+      this.music.gain.setTargetAtTime(this.musicVolume * .48, now, .08);
       this.sfxBus.gain.setTargetAtTime(this.sfxVolume * .5, now, .02);
     }
 
@@ -173,18 +173,28 @@
         const accent = this.step % 4 === 0;
         const bass = theme.bass[i];
         const bossTheme=this.theme==='boss'||this.theme==='phBoss'||this.theme==='mycelia';
-        this.synth(bass, beat * .9, 'sawtooth', accent ? .075 : .045, this.nextNote, this.music, bossTheme ? 720 : 580, bass * .82);
-        this.synth(bass / 2, beat * .88, 'sine', accent ? .055 : .032, this.nextNote, this.music, 480);
+        const chaseTheme=this.theme==='train'||this.theme==='harvest';
+        const organicTheme=this.theme==='garden'||this.theme==='irrigation'||this.theme==='mycelia';
+        this.synth(bass, beat * .9, chaseTheme?'square':'sawtooth', accent ? .07 : .042, this.nextNote, this.music, bossTheme ? 760 : chaseTheme?930:620, bass * .82);
+        this.synth(bass / 2, beat * .88, 'sine', accent ? .052 : .03, this.nextNote, this.music, 480);
         if (theme.lead[i] && (this.step % 2 === 0 || bossTheme)) {
-          this.synth(theme.lead[i], beat * .58, bossTheme ? 'sawtooth' : 'triangle', .026, this.nextNote, this.music, bossTheme ? 1750 : 2400, 0, this.step % 4 ? 5 : -5);
+          this.synth(theme.lead[i], beat * (organicTheme ? .84 : .58), bossTheme ? 'sawtooth' : 'triangle', organicTheme ? .03 : .026, this.nextNote, this.music, bossTheme ? 1750 : 2400, 0, this.step % 4 ? 5 : -5);
+          if(organicTheme&&this.step%4===0)this.synth(theme.lead[i]*1.5,beat*1.7,'sine',.015,this.nextNote+.035,this.music,3100,theme.lead[i]*.75,7);
         }
         if (this.step % 8 === 0 || this.step % 8 === 4) {
-          this.synth(this.step % 8 === 0 ? 72 : 65, .16, 'sine', .11, this.nextNote, this.music, 420, 38);
+          this.synth(this.step % 8 === 0 ? (chaseTheme?82:72) : 65, .16, 'sine', chaseTheme ? .13 : .105, this.nextNote, this.music, 420, 38);
           const root = (bass || 55) * 4;
-          [1, 1.25, 1.5].forEach((ratio, chordIndex) => this.synth(root * ratio, beat * 3.7, 'triangle', .012, this.nextNote, this.music, 1250, 0, (chordIndex - 1) * 7));
+          const chord=organicTheme?[1,1.2,1.5]:bossTheme?[1,1.189,1.414]:[1,1.25,1.5];
+          chord.forEach((ratio, chordIndex) => this.synth(root * ratio, beat * 3.7, organicTheme?'sine':'triangle', organicTheme ? .017 : .012, this.nextNote, this.music, organicTheme?1850:1250, 0, (chordIndex - 1) * 7));
         }
-        if (this.step % 8 === 2 || this.step % 8 === 6) this.noise(.14, .042, this.nextNote, 520, this.music);
-        this.noise(.035, this.step % 2 ? .012 : .02, this.nextNote, 5200, this.music);
+        const snareSteps=chaseTheme?[2,6]:bossTheme?[2,5,6]:[2,6];
+        if(snareSteps.includes(this.step%8)){this.noise(chaseTheme ? .18 : .14,chaseTheme ? .055 : .04,this.nextNote,chaseTheme?380:520,this.music);if(chaseTheme)this.synth(155,.09,'triangle',.025,this.nextNote,this.music,900,82);}
+        this.noise(.035, this.step % 2 ? .011 : .019, this.nextNote, chaseTheme?3800:5200, this.music);
+        if(this.theme==='train'){this.synth(this.step%4===0?980:720,.045,'square',.014,this.nextNote,this.music,2600,420);if(this.step%8===7)this.noise(.2,.022,this.nextNote,160,this.music);}
+        else if(this.theme==='irrigation'&&this.step%2===1){this.synth(1240+(this.step%4)*110,.13,'sine',.018,this.nextNote+.04,this.music,3400,430);}
+        else if(this.theme==='garden'&&this.step%4===3){[1,1.5,2].forEach((ratio,j)=>this.synth(330*ratio,.36,'sine',.012,this.nextNote+j*.035,this.music,3000,0,j*5));}
+        else if(this.theme==='harvest'){if(this.step%2===0)this.noise(.07,.026,this.nextNote,1200,this.music);if(this.step%8===3||this.step%8===7)this.synth(118,.08,'square',.03,this.nextNote,this.music,620,76);}
+        else if(this.theme==='mycelia'&&this.step%8===0){this.synth((bass||42)*2,beat*7.5,'sine',.026,this.nextNote,this.music,540,(bass||42)*1.2,-9);this.synth((bass||42)*3,beat*7.2,'triangle',.014,this.nextNote,this.music,980,(bass||42)*1.5,9);}
         this.step++;
         this.nextNote += beat;
       }

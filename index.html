@@ -15,6 +15,7 @@
 </head>
 <body>
   <main id="gameShell" class="game-shell" aria-label="Zanahoria Terminal">
+    <div id="gameStage" class="game-stage">
     <canvas id="gameCanvas" width="1280" height="720" tabindex="0"
       aria-label="Área de juego. Usá flechas para moverte, saltar y apuntar; A para saltar, S para disparar, D para cubrirte y T para Start."></canvas>
 
@@ -133,6 +134,7 @@
         <h2 id="victoryHeading">AMOR EN FUGA</h2>
         <p id="victoryQuote">Dos vegetales. Una ciudad. Ningún permiso municipal.</p>
         <div id="campaignProgress" class="campaign-progress" aria-label="Progreso general de campaña"></div>
+        <div id="campaignBrief" class="campaign-brief" aria-live="polite"></div>
         <div class="results-grid">
           <div><span>PUNTOS</span><strong id="finalScore">0</strong></div>
           <div><span>TIEMPO</span><strong id="finalTime">00:00</strong></div>
@@ -144,6 +146,7 @@
         <button id="victoryTitle" class="text-button">VOLVER AL MENÚ</button>
       </div>
     </section>
+    </div>
 
     <section id="touchControls" class="touch-controls is-hidden" aria-label="Controles táctiles">
       <div class="touch-dpad">
@@ -153,9 +156,9 @@
         <button data-action="right" aria-label="Mover a la derecha">→</button>
       </div>
       <div class="touch-actions">
-        <button class="touch-c" data-action="guard" aria-label="Botón C, cubrirse">C</button>
-        <button class="touch-b" data-action="shoot" aria-label="Botón B, disparar">B</button>
         <button class="touch-a" data-action="jump" aria-label="Botón A, saltar">A</button>
+        <button class="touch-b" data-action="shoot" aria-label="Botón B, disparar">B</button>
+        <button class="touch-c" data-action="guard" aria-label="Botón C, acción contextual">C</button>
       </div>
       <button class="touch-start" data-action="start" aria-label="Start o pausa">START</button>
     </section>
