@@ -58,24 +58,24 @@ El segundo nivel tiene **15.015 píxeles propios**, fondos, utilería, arma, cua
 
 1. **Estación Cero:** acertijo físico; el pulso magnético atrae o repele carga para abrir la salida.
 2. **El Expreso Fermentado:** carrera sobre un tren elevado; las señales obligan a alternar agacharse y saltar.
-3. **Aduana de Sabores:** circuito de disparos de polaridad en secuencia `N → S → N`.
-4. **Vivero de Vigilancia:** infiltración bajo escáneres; la cobertura evita la alarma y los refuerzos.
+3. **Aduana de Sabores:** circuito de disparos de polaridad en secuencia `N → S → N`; el relé activo tiene halo, cada estación indica la polaridad y Rita evita que un error bloquee la campaña.
+4. **Vivero de Vigilancia:** infiltración bajo escáneres con telegráfica amarilla y barrido verde; la cobertura evita la alarma y Rita sabotea cámaras cuando la vigilancia sube.
 5. **La Interventora pH:** jefe de polaridad variable; los disparos opuestos rompen el escudo y abren el núcleo para el ataque coordinado de Rita.
 
-Los enemigos nuevos son Mosquito Fiscal, Enlatador-9, Moho Prófugo y Anguila Conductora. Rita acompaña toda la misión con animaciones de carrera, salto, ataque, parry, enlace magnético y victoria. El arma exclusiva es el **Electroimán de Salmuera**; `D` emite su pulso contextual y `↓+D` alterna Norte/Sur.
+Los enemigos nuevos son Mosquito Fiscal, Enlatador-9, Moho Prófugo y Anguila Conductora. Rita acompaña toda la misión con física de suelo y animaciones de carrera, salto, ataque, parry, sabotaje, enlace magnético y victoria. El arma exclusiva es el **Electroimán de Salmuera**; `D` emite su pulso contextual y `↓+D` alterna Norte/Sur. Cinco fondos encadenados —estación, tren, aduana, invernadero y motor— avanzan y se funden con el recorrido.
 
 ## Nivel 3 · El Jardín que Recuerda
 
 El tercer nivel es el más grande: **19.800 píxeles**, seis sectores, fondos, arma, artefactos, cuatro familias enemigas, persecución animada y jefe exclusivos.
 
-1. **Archivo de Semillas:** el Eco Germinal graba 2,4 segundos de movimiento, repite la ruta y sostiene una placa mientras Zana ocupa otra.
+1. **Archivo de Semillas:** el Eco Germinal graba 2,4 segundos de movimiento, repite la ruta y sostiene una placa mientras Zana ocupa otra; si se mantiene una placa, Rita puede ocupar la segunda como solución cooperativa alternativa.
 2. **Jardines Invertidos:** los disparos del Cronorregador hacen crecer plataformas y construyen la ruta.
 3. **Canal de Riego Vertical:** corrientes con fuerza y dirección propias cambian el salto; tres válvulas controlan la salida.
 4. **Bosque de Antenas:** las Semillas Mímicas prefieren copiar y perseguir al Eco, lo que permite distraerlas.
-5. **La Cosecha Automática:** una cosechadora botánico-industrial animada persigue a Zana entre plataformas móviles.
+5. **La Cosecha Automática:** una cosechadora botánico-industrial animada persigue a Zana; regar brotes crea atajos en marcha y empuja la máquina hacia atrás.
 6. **Madre Micelia:** no tiene escudo convencional. Hay que irrigar tres corazones raíz; Rita corta la red durante una ventana breve y recién entonces el núcleo recibe daño.
 
-Los enemigos son Caracol Archivista, Avispa Podadora, Sapo Sifón y Semilla Mímica. El arma **Cronorregador de Fase** modifica el escenario además de dañar. Rita combate, sigue a Zana, corta la red micelial y tiene estados visibles propios. Entre niveles, un informe de campaña muestra los tres jefes, lo superado y el próximo destino.
+Los enemigos son Caracol Archivista, Avispa Podadora, Sapo Sifón y Semilla Mímica. El arma **Cronorregador de Fase** modifica el escenario además de dañar. Rita combate, se desplaza con gravedad y apoyos reales, resuelve enlaces y corta la red micelial. Seis fondos encadenados diferencian archivo, jardines, canal, antenas, cosecha y núcleo. Entre niveles, un informe de campaña muestra los tres jefes, lo superado, la pista narrativa y el próximo destino.
 
 La campaña incluye coleccionables propios por nivel, puntuación, combo, reintentos, dificultades Normal/Fácil, pausa, reinicio de checkpoint, Game Over y pantallas de avance y victoria.
 
@@ -95,6 +95,7 @@ La campaña incluye coleccionables propios por nivel, puntuación, combo, reinte
 ## Teléfonos y PWA
 
 - La disposición recomendada es horizontal 16:9.
+- En horizontal, la cruceta, A/B/C y Start viven en un dock separado debajo del lienzo: nunca tapan enemigos, mecanismos ni objetivos.
 - La cruceta y A/B/C aceptan varios dedos al mismo tiempo, incluido salto diagonal y disparo direccional.
 - En vertical aparece una pantalla explícita para girar el teléfono; no se ofrece una versión deformada del juego.
 - `manifest.webmanifest` habilita instalación como aplicación y declara orientación horizontal.
@@ -147,6 +148,7 @@ Zanahoria Terminal/
 - Pools reutilizables para proyectiles y partículas.
 - Pausa automática al perder visibilidad.
 - Carga diferida de los paquetes artísticos de los niveles 2 y 3.
+- Banda sonora procedural por misión con percusión, armonías y ambientes diferenciados para tren, riego, jardín, persecución y jefes.
 - Caché de aplicación progresiva: no precarga decenas de megabytes que el jugador todavía no visitó.
 - Estado de QA legible mediante `window.render_game_to_text()` y avance determinista mediante `window.advanceTime(ms)`.
 

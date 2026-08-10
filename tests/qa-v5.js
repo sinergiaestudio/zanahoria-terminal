@@ -25,7 +25,7 @@ async (page) => {
   assert((await page.evaluate(()=>window.__ZT_TEST__.game.state))==='level3Intro','Continuar desde Nivel 2 no abrió el Nivel 3.');
 
   const echo=await page.evaluate(()=>window.__ZT_TEST__.showLevel3Echo());
-  assert(echo.puzzles.echoGate&&echo.puzzles.plates.every(Boolean),'El Eco no resolvió la compuerta de dos placas.');
+  assert(echo.puzzles.echoGate&&echo.puzzles.plates.every((plate)=>plate.active),'El Eco no resolvió la compuerta de dos placas.');
 
   const garden=await page.evaluate(()=>{const g=window.__ZT_TEST__.game,l=g.level3;l.debugSkip(1);for(const node of l.growNodes){for(let i=0;i<2;i++){g.bullets.acquire({x:node.x+50,y:node.y+40,vx:0,vy:0,w:18,h:8,life:1,owner:'player',damage:1.5,color:'#91f8ff',kind:'dew',parried:false,pierce:0});l.updateInteractiveShots();}}return l.getState();});
   assert(garden.puzzles.grown===3&&garden.puzzles.echoGate,'El Cronorregador no cultivó las tres plataformas.');
