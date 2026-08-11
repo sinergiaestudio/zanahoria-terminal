@@ -77,6 +77,17 @@
     ctx.beginPath(); ctx.ellipse(x, y, w, w * .22, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
 
+  function drawAtlasFrame(ctx, image, options) {
+    if (!image || !image.complete || !image.naturalWidth) return false;
+    const cols=options.cols||4,rows=options.rows||2,frame=options.frame||0;
+    const cw=image.naturalWidth/cols,ch=image.naturalHeight/rows,col=frame%cols,row=Math.floor(frame/cols);
+    const bound=options.bounds?.[frame]||options.bound||{x:0,y:0,w:cw,h:ch};
+    const width=options.width||bound.w,scale=width/bound.w,height=bound.h*scale;
+    ctx.save();ctx.globalAlpha=options.alpha==null?1:options.alpha;ctx.translate(options.x,options.bottom);ctx.scale(options.flip||1,1);
+    if(options.rotation)ctx.rotate(options.rotation);if(options.filter)ctx.filter=options.filter;
+    ctx.drawImage(image,col*cw+bound.x,row*ch+bound.y,bound.w,bound.h,-width/2,-height,width,height);ctx.restore();return true;
+  }
+
   function drawPlayer(ctx, p, sx, sy, time) {
     const speed = Math.abs(p.vx || 0);
     const run = time * (.008 + speed * .000045);
@@ -254,6 +265,18 @@
     else if(bullet.kind==='acidWave'){
       ctx.rotate(-Math.atan2(bullet.vy,bullet.vx));ctx.fillStyle='rgba(184,255,49,.72)';ctx.strokeStyle='#eaff9d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-28,8);ctx.quadraticCurveTo(-18,-16,-7,1);ctx.quadraticCurveTo(5,-22,16,0);ctx.quadraticCurveTo(24,-12,31,8);ctx.closePath();ctx.fill();ctx.stroke();
     }
+    else if(bullet.kind==='rocket'){
+      ctx.shadowBlur=18;ctx.fillStyle='#ff7a2d';ctx.strokeStyle='#2b1420';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(19,0);ctx.lineTo(7,-9);ctx.lineTo(-15,-8);ctx.lineTo(-23,0);ctx.lineTo(-15,8);ctx.lineTo(7,9);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff5d9';ctx.fillRect(-2,-4,12,8);ctx.fillStyle='#c7ff39';ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(-36,-9);ctx.lineTo(-31,0);ctx.lineTo(-36,9);ctx.closePath();ctx.fill();
+    }
+    else if(bullet.kind==='flame'){
+      const pulse=1+Math.sin(bullet.life*48)*.16;ctx.scale(pulse,1);ctx.shadowBlur=22;const flame=ctx.createLinearGradient(-28,0,24,0);flame.addColorStop(0,'rgba(255,47,138,.08)');flame.addColorStop(.45,'#ff2f8a');flame.addColorStop(.78,'#ff9a35');flame.addColorStop(1,'#fff5d9');ctx.fillStyle=flame;ctx.beginPath();ctx.moveTo(28,0);ctx.quadraticCurveTo(8,-16,-30,-6);ctx.quadraticCurveTo(-15,0,-30,6);ctx.quadraticCurveTo(8,16,28,0);ctx.fill();
+    }
+    else if(bullet.kind==='beam'){
+      ctx.shadowBlur=25;ctx.fillStyle='rgba(89,239,255,.28)';ctx.fillRect(-62,-8,124,16);ctx.fillStyle='#d9fdff';ctx.fillRect(-56,-3,116,6);ctx.fillStyle='#ff4fd8';ctx.fillRect(-42,-1,100,2);
+    }
+    else if(bullet.kind==='nova'){
+      ctx.rotate(-Math.atan2(bullet.vy,bullet.vx));ctx.globalCompositeOperation='lighter';for(let i=0;i<4;i++){ctx.strokeStyle=['#59efff','#ff4fd8','#fff07a','#c7ff39'][i];ctx.lineWidth=3-i*.4;ctx.globalAlpha=.72-i*.08;ctx.beginPath();ctx.arc(0,0,16+i*7,bullet.life*4+i*.5,bullet.life*4+i*.5+Math.PI*1.45);ctx.stroke();}ctx.globalAlpha=1;ctx.fillStyle='#fff5d9';ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation='source-over';
+    }
     else if(bullet.kind==='tesla'){
       ctx.strokeStyle='#d9fdff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-17,0);ctx.lineTo(-9,-5);ctx.lineTo(-2,5);ctx.lineTo(6,-4);ctx.lineTo(18,0);ctx.stroke();ctx.fillStyle='#45e7ff';ctx.beginPath();ctx.arc(2,0,5,0,Math.PI*2);ctx.fill();
     }else if(bullet.kind==='seed'){
@@ -279,5 +302,5 @@
   ZT.math = { clamp, lerp, approach, overlap, seeded, roundedRect };
   ZT.ObjectPool = ObjectPool;
   ZT.ParticlePool = ParticlePool;
-  ZT.draw = { player: drawPlayer, roach: drawRoach, pigeon: drawPigeon, rat: drawRat, dog: drawDog, boss: drawBoss, rita: drawRita, projectile: drawProjectile, collectible: drawCollectible, crate: drawCrate, shadow: drawShadow };
+  ZT.draw = { player: drawPlayer, roach: drawRoach, pigeon: drawPigeon, rat: drawRat, dog: drawDog, boss: drawBoss, rita: drawRita, projectile: drawProjectile, collectible: drawCollectible, crate: drawCrate, shadow: drawShadow, atlasFrame: drawAtlasFrame };
 })();

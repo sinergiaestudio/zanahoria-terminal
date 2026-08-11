@@ -38,6 +38,12 @@
         irrigation: { bpm: 136, bass: [46.2, 69.3, 92.5, 61.7, 51.9, 77.8, 103.8, 69.3], lead: [369.9, 554.4, 466.2, 698.5, 415.3, 622.3, 523.3, 784] },
         harvest: { bpm: 164, bass: [43.7, 65.4, 43.7, 87.3, 49, 73.4, 49, 98], lead: [349.2, 523.3, 698.5, 0, 392, 587.3, 784, 0] },
         mycelia: { bpm: 148, bass: [41.2, 61.7, 82.4, 46.2, 43.7, 65.4, 87.3, 49], lead: [164.8, 246.9, 329.6, 493.9, 174.6, 261.6, 349.2, 523.3] },
+        broadcast: { bpm: 132, bass: [55, 82.4, 55, 110, 61.7, 92.5, 69.3, 103.8], lead: [440, 659.3, 0, 880, 493.9, 740, 587.3, 988] },
+        sponsor: { bpm: 146, bass: [49, 73.4, 98, 49, 55, 82.4, 110, 55], lead: [392, 0, 587.3, 784, 440, 0, 659.3, 880] },
+        elevator: { bpm: 158, bass: [43.7, 65.4, 87.3, 65.4, 46.2, 69.3, 92.5, 69.3], lead: [349.2, 523.3, 698.5, 1046.5, 370, 554.4, 740, 1108.7] },
+        skyway: { bpm: 172, bass: [41.2, 61.7, 82.4, 123.5, 46.2, 69.3, 92.5, 138.6], lead: [329.6, 493.9, 659.3, 0, 370, 554.4, 740, 0] },
+        control: { bpm: 138, bass: [51.9, 77.8, 103.8, 69.3, 58.3, 87.3, 116.5, 77.8], lead: [415.3, 622.3, 830.6, 0, 466.2, 698.5, 932.3, 0] },
+        blenda: { bpm: 176, bass: [38.9, 58.3, 77.8, 46.2, 41.2, 61.7, 82.4, 49], lead: [155.6, 233.1, 311.1, 466.2, 164.8, 246.9, 329.6, 493.9] },
         victory: { bpm: 104, bass: [65.4, 82.4, 98, 130.8, 98, 110, 130.8, 164.8], lead: [392, 493.9, 587.3, 784, 659.3, 587.3, 523.3, 784] }
       };
       document.addEventListener('visibilitychange',()=>this.handleRecordedVisibility());
@@ -105,6 +111,17 @@
       if(!this.ctx||document.hidden)return;
       const play=next.audio.play();next.blocked=false;
       if(play&&typeof play.catch==='function')play.catch(()=>{next.blocked=true;});
+    }
+
+    useProceduralTheme(theme) {
+      this.requestedTrack = '';
+      for (const state of this.recordedStates.values()) {
+        state.target = 0;
+        state.gain = 0;
+        state.audio.pause();
+      }
+      this.applyRecordedVolumes();
+      this.setTheme(theme);
     }
 
     applyRecordedVolumes() {
@@ -215,6 +232,9 @@
         case 'defeat': this.synth(290, .16, 'sawtooth', .075, t, this.sfxBus, 1250, 72); this.synth(430, .14, 'triangle', .055, t + .065, this.sfxBus, 1800, 88); break;
         case 'parry': this.tone(880, .12, 'triangle', .12, t, this.sfxBus, 1760); this.tone(1320, .08, 'sine', .08, t + .035); break;
         case 'magnet': this.synth(170, .26, 'sine', .1, t, this.sfxBus, 1500, 920); this.synth(920, .22, 'triangle', .075, t + .03, this.sfxBus, 3100, 145); break;
+        case 'camera': this.synth(1046.5, .055, 'square', .065, t, this.sfxBus, 4200, 659.3); this.noise(.045, .035, t + .015, 2800); this.synth(1568, .08, 'sine', .045, t + .052, this.sfxBus, 4800, 1174); break;
+        case 'applause': [0, .045, .09].forEach((delay, i) => { this.noise(.13, .05 - i * .008, t + delay, 420 + i * 180); this.synth(115 + i * 18, .1, 'triangle', .025, t + delay, this.sfxBus, 780, 72); }); break;
+        case 'cut': this.noise(.09, .08, t, 1300); this.synth(980, .13, 'sawtooth', .07, t, this.sfxBus, 3400, 190); this.synth(196, .19, 'triangle', .06, t + .04, this.sfxBus, 1200, 98); break;
         case 'alarm': [880, 587.3, 880].forEach((f,i)=>this.synth(f,.13,'square',.06,t+i*.12,this.sfxBus,1800,f*.82)); break;
         case 'collect': this.synth(523.3, .1, 'triangle', .065, t, this.sfxBus, 2600, 784); this.synth(784, .15, 'sine', .075, t + .055, this.sfxBus, 3200, 1046.5); break;
         case 'checkpoint': [261.6, 329.6, 392, 523.3].forEach((f, i) => this.tone(f, .2, 'triangle', .07, t + i * .08)); break;
@@ -236,8 +256,8 @@
         const i = this.step % theme.bass.length;
         const accent = this.step % 4 === 0;
         const bass = theme.bass[i];
-        const bossTheme=this.theme==='boss'||this.theme==='phBoss'||this.theme==='mycelia';
-        const chaseTheme=this.theme==='train'||this.theme==='harvest';
+        const bossTheme=this.theme==='boss'||this.theme==='phBoss'||this.theme==='mycelia'||this.theme==='blenda';
+        const chaseTheme=this.theme==='train'||this.theme==='harvest'||this.theme==='elevator'||this.theme==='skyway';
         const organicTheme=this.theme==='garden'||this.theme==='irrigation'||this.theme==='mycelia';
         this.synth(bass, beat * .9, chaseTheme?'square':'sawtooth', accent ? .07 : .042, this.nextNote, this.music, bossTheme ? 760 : chaseTheme?930:620, bass * .82);
         this.synth(bass / 2, beat * .88, 'sine', accent ? .052 : .03, this.nextNote, this.music, 480);
@@ -259,6 +279,9 @@
         else if(this.theme==='garden'&&this.step%4===3){[1,1.5,2].forEach((ratio,j)=>this.synth(330*ratio,.36,'sine',.012,this.nextNote+j*.035,this.music,3000,0,j*5));}
         else if(this.theme==='harvest'){if(this.step%2===0)this.noise(.07,.026,this.nextNote,1200,this.music);if(this.step%8===3||this.step%8===7)this.synth(118,.08,'square',.03,this.nextNote,this.music,620,76);}
         else if(this.theme==='mycelia'&&this.step%8===0){this.synth((bass||42)*2,beat*7.5,'sine',.026,this.nextNote,this.music,540,(bass||42)*1.2,-9);this.synth((bass||42)*3,beat*7.2,'triangle',.014,this.nextNote,this.music,980,(bass||42)*1.5,9);}
+        else if((this.theme==='broadcast'||this.theme==='sponsor'||this.theme==='control')&&this.step%4===0){this.synth(this.theme==='sponsor'?1174:1046.5,.06,'square',.018,this.nextNote,this.music,3400,659.3);this.noise(.045,.018,this.nextNote+.018,2600,this.music);}
+        else if(this.theme==='skyway'&&this.step%2===0){this.synth(1500-this.step%8*70,.09,'sine',.018,this.nextNote,this.music,4100,520);}
+        else if(this.theme==='blenda'){if(this.step%2===0)this.synth(1320,.045,'square',.018,this.nextNote,this.music,3600,420);if(this.step%8===7)this.noise(.22,.038,this.nextNote,250,this.music);}
         this.step++;
         this.nextNote += beat;
       }

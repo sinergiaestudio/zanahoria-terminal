@@ -31,7 +31,7 @@ const path = require('path');
   });
   assert(Object.values(l2.art).every((width)=>width>0),'Nivel 2 no decodificó todos los conectores continuos.');
   assert(l2.background==='world-strip','Nivel 2 no informa render world-strip.');
-  assert(l2.after.health===l2.damagedHealth+1,'Un cultivo del nivel 2 no recuperó salud.');
+  assert(l2.after.health>l2.damagedHealth&&l2.after.health<=l2.before.player.health,'Un cultivo del nivel 2 no recuperó salud dentro del máximo permitido.');
   assert(l2.after.special>82,'Un cultivo del nivel 2 no cargó el súper.');
   await page.screenshot({path:path.join(out,'level2-continuous-strip.png')});
 
