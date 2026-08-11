@@ -1,5 +1,5 @@
-const CACHE='zanahoria-terminal-v6';
-const SHELL=['./','./index.html','./css/styles.css','./js/audio.js','./js/input.js','./js/entities.js','./js/level2.js','./js/level3.js','./js/game.js','./js/main.js','./manifest.webmanifest'];
+const CACHE='zanahoria-terminal-v14';
+const SHELL=['./','./index.html','./css/styles.css','./js/audio.js','./js/input.js','./js/entities.js','./js/level2.js','./js/level3.js','./js/level4.js','./js/level5plus.js','./js/game.js','./js/main.js','./manifest.webmanifest'];
 
 self.addEventListener('install',(event)=>{
   event.waitUntil(caches.open(CACHE).then((cache)=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));

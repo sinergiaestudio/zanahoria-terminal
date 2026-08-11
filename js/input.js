@@ -4,7 +4,7 @@
 
   const KEYMAP = {
     ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
-    KeyA: 'special', KeyS: 'shoot', KeyD: 'guard', KeyT: 'start',
+    KeyA: 'special', KeyS: 'shoot', KeyD: 'guard', KeyW: 'interact', KeyT: 'start',
     Enter: 'start', Escape: 'pause', Space: 'jump'
   };
 
@@ -17,6 +17,7 @@
       this.gamepadPrev = {};
       this.stickActions = new Set();
       this.joystick = { x:0, y:0, magnitude:0, pointerId:null };
+      this.onPress = null;
       this.enabled = true;
       this.bindKeyboard();
       this.bindTouch();
@@ -71,7 +72,10 @@
       if(!active){active=new Set();this.sources.set(action,active);}
       const wasDown=active.size>0;
       active.add(source);
-      if(!wasDown)this.pressed.add(action);
+      if(!wasDown){
+        this.pressed.add(action);
+        if(typeof this.onPress==='function')this.onPress(action,source);
+      }
       this.down.add(action);
     }
 
@@ -143,6 +147,7 @@
         jump: false,
         shoot: pad.buttons[1]?.pressed,
         guard: pad.buttons[2]?.pressed || pad.buttons[4]?.pressed,
+        interact: pad.buttons[3]?.pressed,
         start: pad.buttons[9]?.pressed,
         pause: pad.buttons[8]?.pressed
       };

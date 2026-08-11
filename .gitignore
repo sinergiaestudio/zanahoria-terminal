@@ -3,6 +3,7 @@ output/
 test-results/
 playwright-report/
 .playwright-cli/
+tmp/
 
 # Fuentes con chroma y variantes de trabajo. El runtime usa los *-clean.png.
 assets/**/*-key.png
@@ -10,3 +11,8 @@ assets/sprites/zana-sheet*.png
 assets/sprites/zana-animation-v4.png
 assets/sprites/enemy-animation-v2.png
 assets/sprites/support-sheet.png
+assets/sprites/*-aligned.png
+assets/sprites/zana-actions-v5-clean.png
+assets/sprites/zana-locomotion-v5-clean.png
+assets/sprites/rita-actions-v3-clean.png
+assets/sprites/rita-locomotion-v3-clean.png

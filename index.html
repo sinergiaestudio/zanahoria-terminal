@@ -17,7 +17,7 @@
   <main id="gameShell" class="game-shell" aria-label="Zanahoria Terminal">
     <div id="gameStage" class="game-stage">
     <canvas id="gameCanvas" width="1280" height="720" tabindex="0"
-      aria-label="Área de juego. Usá flechas o stick para moverte, saltar y apuntar; A activa el súper, S dispara, D cubre o interactúa y T abre Start."></canvas>
+      aria-label="Área de juego. Usá flechas o stick para moverte, saltar y apuntar; A activa el súper, S dispara, D cubre, W agarra o interactúa y T abre Start."></canvas>
 
     <section id="hud" class="hud is-hidden" aria-label="Estado de la partida">
       <div class="hud-left">
@@ -26,7 +26,8 @@
           <div class="meter-row"><span class="meter-label">SALUD</span><div id="healthPips" class="health-pips"></div></div>
           <div class="meter-row"><span class="meter-label">CARGA</span><div class="meter"><i id="energyFill"></i></div></div>
           <div class="meter-row super-row"><span class="meter-label">SÚPER</span><div class="meter special-meter"><i id="specialFill"></i></div><b id="specialText">0%</b></div>
-          <div class="weapon-row"><span>ARMA</span><strong id="weaponText">PELAPAPAS</strong></div>
+          <div class="weapon-row"><span>ARMA <b id="weaponTierText">I</b></span><strong id="weaponText">PELAPAPAS</strong></div>
+          <div class="lives-row" aria-label="Vidas restantes"><span>VIDAS</span><strong id="livesText">×3</strong></div>
         </div>
       </div>
       <div class="hud-center">
@@ -66,15 +67,72 @@
 
       <nav id="mainMenu" class="menu-card is-hidden" aria-label="Menú principal">
         <div class="menu-stamp">EXPEDIENTE 00-ZANA</div>
-        <div class="menu-route" aria-label="Ruta de campaña: Mercado, Expreso y Jardín">
-          <span><i>01</i><b>MERCADO</b></span><span><i>02</i><b>EXPRESO</b></span><span><i>03</i><b>JARDÍN</b></span>
+        <div class="menu-route" aria-label="Ruta de campaña: ocho capítulos hasta la gran final">
+          <span><i>01</i><b>MERCADO</b></span><span><i>02</i><b>EXPRESO</b></span><span><i>03</i><b>JARDÍN</b></span><span><i>04</i><b>CANAL 0</b></span><span><i>05</i><b>PUERTO</b></span><span><i>06</i><b>TORRE</b></span><span><i>07</i><b>DISTRITO</b></span><span><i>★</i><b>FINAL</b></span>
         </div>
         <button id="startGame" class="menu-button menu-button-primary"><span>INICIAR FUGA</span><small>NUEVA PARTIDA</small></button>
+        <button id="showStory" class="menu-button"><span>VER LA HISTORIA</span><small>RELATO OPCIONAL · 26 SEGUNDOS</small></button>
+        <button id="openWorldMap" class="menu-button"><span>MAPA DE LA CIUDAD</span><small>RUTAS Y NIVELES DESCUBIERTOS</small></button>
         <button id="difficultyButton" class="menu-button"><span>DIFICULTAD</span><small id="difficultyLabel">NORMAL</small></button>
         <button id="openControls" class="menu-button"><span>CONTROLES</span><small>TECLADO · TÁCTIL · GAMEPAD</small></button>
         <button id="openSettings" class="menu-button"><span>AUDIO Y ACCESIBILIDAD</span><small>AJUSTAR EXPERIENCIA</small></button>
+        <button id="openCheats" class="menu-button cheat-button is-hidden"><span>ARCHIVO CLANDESTINO</span><small>CHEATS DESBLOQUEADOS</small></button>
       </nav>
+      <div class="menu-code-pad" aria-label="Botonera táctil del menú">
+        <button data-menu-cheat="special" aria-label="Botón A del menú">A</button>
+        <button data-menu-cheat="shoot" aria-label="Botón B del menú">B</button>
+        <button data-menu-cheat="guard" aria-label="Botón C del menú">C</button>
+        <button data-menu-cheat="start" aria-label="Start del menú">START</button>
+      </div>
       <p class="title-footer">v1.1 · Sin conservantes · Hecho con Canvas y mala actitud</p>
+    </section>
+
+    <section id="storyScreen" class="screen story-screen is-hidden" role="dialog" aria-modal="true" aria-label="Historia de Zana y Rita">
+      <div class="story-frame">
+        <div class="story-progress" aria-hidden="true"><i id="storyProgress"></i></div>
+        <p id="storyChapter" class="story-chapter">ANTES DE LA FUGA</p>
+        <div id="storyVisual" class="story-visual" aria-hidden="true"></div>
+        <div class="story-caption"><strong id="storySpeaker">NARRADOR</strong><p id="storyText">En una verdulería de la ciudad vivía Zana.</p></div>
+        <div class="story-actions"><button id="storySkip" class="text-button">SALTAR HISTORIA</button><button id="storyNext" class="primary-button">SIGUIENTE</button></div>
+      </div>
+    </section>
+
+    <section id="worldMapScreen" class="screen world-map-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="worldMapTitle">
+      <div class="world-map-copy">
+        <p class="panel-kicker">RUTA DE LA FUGA</p>
+        <h2 id="worldMapTitle">Elegí el próximo destino</h2>
+        <p id="worldMapBrief">Ocho capítulos forman una sola fuga. Empezá por la Verdulería y descubrí qué alimenta la orden de la mañana.</p>
+      </div>
+      <svg class="campaign-route-rail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="route-shadow" d="M11 75 C12 59 15 49 20 45 C29 44 39 49 47 55 M11 75 C18 77 25 78 32 77 C39 73 42 61 47 55 M47 55 C55 58 57 67 63 66 C69 59 67 43 71 37 C77 41 78 61 81 68 C86 62 88 41 89 26" />
+        <path class="route-current" pathLength="100" d="M11 75 C12 59 15 49 20 45 C29 44 39 49 47 55 M11 75 C18 77 25 78 32 77 C39 73 42 61 47 55 M47 55 C55 58 57 67 63 66 C69 59 67 43 71 37 C77 41 78 61 81 68 C86 62 88 41 89 26" />
+        <path class="route-future" d="M47 55 C55 58 57 67 63 66 C69 59 67 43 71 37 C77 41 78 61 81 68 C86 62 88 41 89 26" />
+      </svg>
+      <div class="map-nodes" aria-label="Niveles disponibles">
+        <button class="map-node map-node-1" data-level-select="1"><i>01</i><b>LA VERDULERÍA</b><small>DON BIGOTES</small></button>
+        <button class="map-node map-node-2" data-level-select="2"><i>02</i><b>EXPRESO</b><small>INTERVENTORA pH</small></button>
+        <button class="map-node map-node-3" data-level-select="3"><i>03</i><b>JARDÍN MEMORIA</b><small>MADRE MICELIA</small></button>
+        <button class="map-node map-node-4" data-level-select="4"><i>04</i><b>CANAL CERO</b><small>DOÑA BLENDA</small></button>
+        <button class="map-node map-node-5" data-level-select="5"><i>05</i><b>PUERTO SALMUERA</b><small>ALMIRANTE VINAGRE</small></button>
+        <button class="map-node map-node-6" data-level-select="6"><i>06</i><b>TORRE FERMENTO</b><small>ABAD BURBUJA</small></button>
+        <button class="map-node map-node-7" data-level-select="7"><i>07</i><b>DISTRITO LICUADORA</b><small>ING. CENTRÍFUGO</small></button>
+        <button class="map-node map-node-8 finale" data-level-select="8"><i>★</i><b>GRAN FINAL</b><small>REY DÉTOX</small></button>
+      </div>
+      <div class="world-map-legend"><span><i class="available"></i>DISPONIBLE</span><span><i class="complete"></i>SUPERADO</span><span><i class="locked"></i>BLOQUEADO</span><span><i class="future"></i>EN RUTA</span></div>
+      <button id="closeWorldMap" class="map-close text-button">VOLVER</button>
+    </section>
+
+    <section id="cheatsScreen" class="screen panel-screen cheats-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="cheatsTitle">
+      <div class="panel cheats-panel">
+        <button class="close-button" data-close-cheats aria-label="Cerrar">×</button>
+        <p class="panel-kicker">ARCHIVO CLANDESTINO 333-333-333</p>
+        <h2 id="cheatsTitle">Cheats desbloqueados</h2>
+        <p>El selector abre cualquier misión sin alterar el progreso de la campaña.</p>
+        <button id="infiniteLivesButton" class="toggle-button" aria-pressed="false"><span>Vidas infinitas</span><b>NO</b></button>
+        <div class="cheat-levels">
+          <button data-cheat-level="1">NIVEL 01</button><button data-cheat-level="2">NIVEL 02</button><button data-cheat-level="3">NIVEL 03</button><button data-cheat-level="4">NIVEL 04</button><button data-cheat-level="5">NIVEL 05</button><button data-cheat-level="6">NIVEL 06</button><button data-cheat-level="7">NIVEL 07</button><button data-cheat-level="8">GRAN FINAL</button>
+        </div>
+      </div>
     </section>
 
     <section id="controlsScreen" class="screen panel-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="controlsTitle">
@@ -87,6 +145,7 @@
           <article><kbd>A</kbd><h3>Botón A · Súper de misión</h3><p>Los hallazgos cargan el medidor SÚPER. Al 100%, A desata una técnica distinta en cada nivel. No reemplaza el salto.</p></article>
           <article><kbd>S</kbd><h3>Botón B · Disparar</h3><p>Cada misión entrega un arma distinta. El proyectil sale del cañón y respeta la dirección sostenida.</p></article>
           <article><kbd>D</kbd><h3>Botón C · Acción contextual</h3><p>Nivel 1: cubrir y parry. Nivel 2: pulso magnético; <b>↓+D</b> invierte Norte/Sur. Nivel 3: graba y despliega el Eco Germinal.</p></article>
+          <article><kbd>W</kbd><h3>Botón W · Agarrar e interactuar</h3><p>Tomá sogas, soltate conservando el impulso y mové palancas o poleas. En móvil es el cuarto botón de acción.</p></article>
           <article><kbd>↓</kbd><kbd>S</kbd><h3>Agacharse / fuego bajo</h3><p>En tierra, ↓ agacha a Zana; en el aire permite apuntar y disparar hacia abajo.</p></article>
           <article><kbd>T</kbd><kbd>ESC</kbd><h3>Start / Pausa</h3><p>T confirma escenas y pausa. En móvil, START permanece separado de los controles de acción.</p></article>
         </div>
@@ -146,7 +205,7 @@
           <div><span>ENEMIGOS</span><strong id="finalEnemies">0</strong></div>
           <div><span>ENCURTIDOS</span><strong id="finalCollectibles">0/12</strong></div>
         </div>
-        <button id="continueLevel2" class="primary-button">CONTINUAR · NIVEL 02</button>
+        <button id="continueLevel2" class="primary-button">ABRIR MAPA DE RUTAS</button>
         <button id="playAgain" class="menu-button">REINICIAR CAMPAÑA</button>
         <button id="victoryTitle" class="text-button">VOLVER AL MENÚ</button>
       </div>
@@ -161,7 +220,8 @@
       <div class="touch-actions">
         <button class="touch-a" data-action="special" aria-label="Botón A, súper de misión"><span>A</span><small>SÚPER</small></button>
         <button class="touch-b" data-action="shoot" aria-label="Botón B, disparar"><span>B</span><small>FUEGO</small></button>
-        <button class="touch-c" data-action="guard" aria-label="Botón C, acción contextual"><span>C</span><small>ACCIÓN</small></button>
+        <button class="touch-c" data-action="guard" aria-label="Botón C, cubrir y parar"><span>C</span><small>ESCUDO</small></button>
+        <button class="touch-w" data-action="interact" aria-label="Botón W, agarrar o interactuar"><span>W</span><small>AGARRE</small></button>
       </div>
       <button class="touch-start" data-action="start" aria-label="Start o pausa">START</button>
     </section>
@@ -183,6 +243,8 @@
   <script src="js/entities.js"></script>
   <script src="js/level2.js"></script>
   <script src="js/level3.js"></script>
+  <script src="js/level4.js"></script>
+  <script src="js/level5plus.js"></script>
   <script src="js/game.js"></script>
   <script src="js/main.js"></script>
 </body>
