@@ -51,7 +51,7 @@ const path = require('path');
   assert(poseAudit.states.filter((pose)=>['idle','run','jump'].includes(pose.name)).every((pose)=>Math.abs(pose.scale-.7)<.0001),'La locomoción cambia de escala entre cuadros.');
   assert(poseAudit.states.find((pose)=>pose.name==='crouch').height===210,'Agacharse no conserva la reducción prevista por postura.');
   assert(poseAudit.arsenal.every((pose)=>pose.body===230&&pose.height===230&&Math.abs(pose.bottomOffset-4)<=3),'Algún nivel de arma cambia el cuerpo o despega a Zana del piso.');
-  assert(poseAudit.arsenal.filter((pose)=>pose.set==='arsenal-persistent').length===6,'El arsenal mejorado no permanece integrado en el modelo completo de Zana.');
+  assert(poseAudit.arsenal.filter((pose)=>pose.set==='arsenal-animated').length===6,'El arsenal mejorado no permanece integrado en el modelo completo animado de Zana.');
 
   const capturePose=async(name,setup)=>{
     const data=await page.evaluate((state)=>{const g=window.__ZT_TEST__.game,p=g.player;p.interactingTimer=0;p.hurtTimer=0;p.guarding=false;p.specialFlash=0;p.shootFlash=0;p.crouching=false;p.grapple=null;p.powerUpFlash=0;p.powerDownFlash=0;p.onGround=true;p.vx=0;p.vy=0;g.weaponTier=0;if(state==='shoot')p.shootFlash=.3;if(state==='guard')p.guarding=true;if(state==='arsenal'){g.weaponTier=3;p.shootFlash=.3;}g.draw();return g.canvas.toDataURL('image/png');},setup);
