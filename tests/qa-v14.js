@@ -44,7 +44,7 @@ const path = require('path');
   });
   assert(new Set(level4Audit.frames.map((item)=>item.frame)).size===4,'La carrera del Nivel 4 no usa cuatro poses distintas.');
   assert(level4Audit.frames.every((item)=>item.set==='level4-motion-v2'&&Math.abs(item.height-230)<.01&&item.bottom===4),'La carrera del Nivel 4 cambia tamaño o eje de piso.');
-  assert(level4Audit.weapon.set==='arsenal-persistent'&&Math.abs(level4Audit.weapon.height-230)<.01,'El arma mejorada no permanece integrada en el modelo completo.');
+  assert(level4Audit.weapon.set==='arsenal-animated'&&Math.abs(level4Audit.weapon.height-230)<.01,'El arma mejorada no permanece integrada en el modelo completo animado.');
   assert(level4Audit.interaction.set==='interactions','W no activa una pose contextual real.');
   await page.evaluate(()=>{const t=window.__ZT_TEST__,g=t.game;t.showLevel4Ride();g.player.interactingTimer=0;g.player.vx=280;g.enemies.forEach((enemy)=>enemy.defeated=true);g.level4.draw(g.ctx);});
   await page.screenshot({path:path.join(out,'03-level4-new-run-and-gates.png')});
@@ -53,7 +53,7 @@ const path = require('path');
     const t=window.__ZT_TEST__,g=t.game;t.startFrontier(5);g.frontier.start();g.enemies.forEach((enemy)=>enemy.defeated=true);g.player.x=300;g.player.y=616-g.player.h;g.player.onGround=true;g.player.vx=220;
     const variants=[];for(let tier=0;tier<7;tier++){g.weaponTier=tier;g.player.powerUpFlash=0;g.player.shootFlash=0;g.drawGeneratedPlayer(g.ctx);variants.push({tier,frame:g.player.visualFrame,set:g.player.visualSet,height:g.player.visualHeight,bottom:g.player.visualBottom-(g.player.y+g.player.h)});}return variants;
   });
-  assert(arsenalAudit.every((item)=>item.set==='arsenal-persistent'&&Math.abs(item.height-230)<.01&&item.bottom>=4&&item.bottom<=7),'El arsenal persistente cambia tamaño, desaparece o flota.');
+  assert(arsenalAudit.every((item)=>item.set==='arsenal-animated'&&Math.abs(item.height-230)<.01&&item.bottom>=-5&&item.bottom<=14),'El arsenal animado cambia tamaño, desaparece o se despega del movimiento.');
   assert(new Set(arsenalAudit.map((item)=>item.frame)).size===7,'Las siete mejoras no cambian el modelo completo del arma.');
 
   const frontier=[];

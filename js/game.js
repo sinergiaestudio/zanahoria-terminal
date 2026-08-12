@@ -797,11 +797,39 @@
       }
     }
 
+    getEnemyContactLabel(enemy) {
+      return {
+        roach:'CUCARACHA MENSAJERA',pigeon:'PALOMA EXTORSIVA',rat:'RATA CHATARRERA',dog:'PERRO DRON',
+        fiscal:'SELLO FISCAL',canner:'ABRAZO ENLATADOR',mold:'MOHO SIN MATRÍCULA',eel:'ANGUILA CONDUCTORA',
+        snail:'CARACOL ARCHIVISTA',wasp:'AVISPA PODADORA',frog:'SAPO SIFÓN',mimic:'SEMILLA MÍMICA',
+        camera:'CÁMARA DE VIGILANCIA',applause:'APLAUSO OBLIGATORIO',censor:'CENSOR VOLADOR',influencer:'INFLUENCER DE CHOQUE',
+        frontierGround:this.campaignLevel===5?'ADUANA DE SAL':this.campaignLevel===6?'PRESIÓN VIVA':this.campaignLevel===7?'DIENTE INDUSTRIAL':'SELLO DE DESTINO',
+        frontierAir:this.campaignLevel===5?'DRON DE SALMUERA':this.campaignLevel===6?'BURBUJA HOSTIL':this.campaignLevel===7?'CUCHILLA CENTRÍFUGA':'VIGÍA DEL NÚCLEO'
+      }[enemy?.type]||'CONTACTO ENEMIGO';
+    }
+
+    enemyTouchesPlayer(enemy,airborne=false) {
+      const p=this.player;if(!p||!enemy||enemy.defeated)return false;
+      const pcx=p.x+p.w/2,pcy=p.y+p.h*.56,ecx=enemy.x+enemy.w/2,ecy=enemy.y+enemy.h*.55;
+      const groundRadius={roach:54,rat:82,dog:94,canner:82,mold:68,snail:76,frog:78,mimic:72,camera:74,applause:80,influencer:86,frontierGround:76}[enemy.type]||Math.max(44,enemy.w*.58);
+      const airRadius={pigeon:[58,58],fiscal:[55,62],eel:[60,58],wasp:[54,56],censor:[55,60],frontierAir:[58,60]}[enemy.type];
+      if(airborne||airRadius){const radii=airRadius||[Math.max(46,enemy.w*.55),Math.max(48,enemy.h*.65)];return Math.abs(pcx-ecx)<=42+radii[0]&&Math.abs(pcy-ecy)<=58+radii[1];}
+      const vertical=Math.min(p.y+p.h,enemy.y+enemy.h)-Math.max(p.y+8,enemy.y+Math.min(16,enemy.h*.2));
+      return vertical>=14&&Math.abs(pcx-ecx)<=p.w*.6+groundRadius+8;
+    }
+
     resolvePlayerEnemyBodies(enemies, airborneTypes=['pigeon','fiscal','eel','wasp']) {
       const p=this.player;if(!p||p.defeated||p.grapple)return;
       const worldWidth=this.getActiveWorldWidth();
       for(const e of enemies||[]){
-        if(!e||e.defeated||airborneTypes.includes(e.type))continue;
+        if(!e||e.defeated)continue;
+        const airborne=airborneTypes.includes(e.type);
+        if(this.enemyTouchesPlayer(e,airborne)&&e.cooldown<=0){
+          if(p.parryTimer>0){this.parrySuccess(e);this.damageEnemy(e,3);}
+          else this.damagePlayer(1,e.x+e.w/2,this.getEnemyContactLabel(e));
+          e.cooldown=1.05;
+        }
+        if(airborne)continue;
         const vertical=Math.min(p.y+p.h,e.y+e.h)-Math.max(p.y+12,e.y+Math.min(18,e.h*.2));
         if(vertical<18)continue;
         const pc=p.x+p.w/2,ec=e.x+e.w/2,visualRadius={roach:54,rat:82,dog:94,canner:82,mold:68,snail:76,frog:78,mimic:72,camera:74,applause:80,influencer:86}[e.type]||Math.max(48,e.w*.62),minDistance=p.w*.62+visualRadius+12,distance=Math.abs(pc-ec);
@@ -1119,10 +1147,24 @@
       }
       const arsenal=this.art.zanaArsenal,levelWeaponOffset=this.campaignLevel>=5?this.campaignLevel-5:0,arsenalFrame=p.powerDownFlash>0?7:clamp((this.weaponTier||0)+levelWeaponOffset,0,6),showArsenal=arsenal&&arsenal.complete&&arsenal.naturalWidth&&(this.weaponTier>0||this.campaignLevel>=5||p.powerUpFlash>0||p.powerDownFlash>0);
       if(showArsenal){
-        const bound=ZANA_ARSENAL_BOUNDS[arsenalFrame],targetHeight=230,visualScale=targetHeight/bound.h,x=p.x-this.camera.x+p.w/2,motionTime=p.animTime||this.time,bob=moving?Math.abs(Math.sin(motionTime*11))*2.8:Math.sin(motionTime*2.1)*1.2,bottom=p.y+p.h+4+bob,width=bound.w*visualScale,alpha=p.invulnerable>0&&Math.floor(this.time*18)%2===0?.48:1,lean=moving?clamp(p.vx/330,-1,1)*-.035:!p.onGround?clamp(p.vy/520,-1,1)*.025:0,squash=p.landSquash>0?Math.min(.055,p.landSquash*.055):0;
-        ZT.draw.shadow(ctx,x,p.y+p.h+5,arsenalFrame===6?78:52,!p.onGround?.12:.34);ctx.save();ctx.translate(x,bottom);ctx.rotate(lean*(p.facing||1));ctx.scale(1+squash,1-squash);ctx.translate(-x,-bottom);ZT.draw.atlasFrame(ctx,arsenal,{cols:4,rows:2,frame:arsenalFrame,bounds:ZANA_ARSENAL_BOUNDS,x,bottom,width,flip:p.facing||1,alpha,filter:p.powerUpFlash>0?'brightness(1.16) saturate(1.18) drop-shadow(0 0 16px rgba(255,240,122,.75))':p.powerDownFlash>0?'brightness(1.35) saturate(.65)':p.specialFlash>0?'brightness(1.45) saturate(1.25) drop-shadow(0 0 18px #ff3fa4)':'brightness(1.05) saturate(1.06) drop-shadow(0 6px 4px rgba(3,2,8,.72))'});ctx.restore();
+        const articulated=p.hurtTimer<=0&&!p.guarding&&p.shootFlash<=0&&p.specialFlash<=0&&(moving||!p.onGround||p.crouching||p.grapple);
+        if(articulated&&this.drawArsenalLocomotion(ctx,p,arsenalFrame))return true;
+        const bound=ZANA_ARSENAL_BOUNDS[arsenalFrame],targetHeight=230,visualScale=targetHeight/bound.h,motionTime=p.animTime||this.time,runCycle=Math.floor(motionTime*12)%4,runWave=Math.sin(motionTime*12),idleWave=Math.sin(motionTime*2.25),facing=p.facing||1;
+        let pose='idle',bob=idleWave*2.2,shiftX=idleWave*1.1,rotation=idleWave*.006,scaleX=1-idleWave*.008,scaleY=1+idleWave*.012;
+        if(p.hurtTimer>0){pose='hurt';shiftX=Math.sin(motionTime*48)*8;bob=-4;rotation=-facing*.1;scaleX=1.04;scaleY=.96;}
+        else if(p.guarding){pose='guard';bob=5;shiftX=-facing*8;rotation=facing*.035;scaleX=1.06;scaleY=.9;}
+        else if(p.crouching){pose='crouch';bob=11;shiftX=-facing*4;rotation=facing*.018;scaleX=1.08;scaleY=.86;}
+        else if(p.shootFlash>0){pose='shoot';const recoil=clamp(p.shootFlash/.18,0,1);bob=-2;shiftX=-facing*(5+recoil*9);rotation=-facing*(.025+recoil*.035);scaleX=1.035;scaleY=.98;}
+        else if(!p.onGround){pose=p.vy<0?'jump-rise':'jump-fall';bob=p.vy<0?-9:-3;shiftX=facing*5;rotation=facing*clamp(p.vy/700,-.11,.1);scaleX=p.vy<0?.95:1.05;scaleY=p.vy<0?1.08:.96;}
+        else if(p.landSquash>.12){pose='land';bob=8;scaleX=1.11;scaleY=.88;}
+        else if(moving){pose=`run-${runCycle}`;bob=-Math.abs(runWave)*8;shiftX=runWave*4;rotation=-facing*(.065+runWave*.018);scaleX=1+Math.cos(motionTime*24)*.025;scaleY=1-Math.cos(motionTime*24)*.032;}
+        if(p.powerUpFlash>0){pose='power-up';bob-=Math.sin(motionTime*18)*5;scaleX*=1.02;scaleY*=1.02;}
+        const x=p.x-this.camera.x+p.w/2+shiftX,bottom=p.y+p.h+4+bob,width=bound.w*visualScale,alpha=p.invulnerable>0&&Math.floor(this.time*18)%2===0?.48:1,squash=p.landSquash>0?Math.min(.055,p.landSquash*.055):0;
+        ZT.draw.shadow(ctx,p.x-this.camera.x+p.w/2,p.y+p.h+5,arsenalFrame===6?82:moving?62:52,!p.onGround?.12:.34);
+        if(moving&&p.onGround){ctx.save();ctx.strokeStyle='rgba(255,240,218,.34)';ctx.lineWidth=4;ctx.lineCap='round';const footY=p.y+p.h-3;for(let i=0;i<2;i++){ctx.beginPath();ctx.arc(x-facing*(30+i*16),footY+2,18+i*6,Math.PI*.15,Math.PI*.82);ctx.stroke();}ctx.fillStyle='rgba(180,151,125,.28)';for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x-facing*(42+i*13),footY+4-i*3,3+i,0,Math.PI*2);ctx.fill();}ctx.restore();}
+        ctx.save();ctx.translate(x,bottom);ctx.rotate(rotation);ctx.scale((1+squash)*scaleX,(1-squash)*scaleY);ctx.translate(-x,-bottom);ZT.draw.atlasFrame(ctx,arsenal,{cols:4,rows:2,frame:arsenalFrame,bounds:ZANA_ARSENAL_BOUNDS,x,bottom,width,flip:facing,alpha,filter:p.powerUpFlash>0?'brightness(1.16) saturate(1.18) drop-shadow(0 0 16px rgba(255,240,122,.75))':p.powerDownFlash>0?'brightness(1.35) saturate(.65)':p.specialFlash>0?'brightness(1.45) saturate(1.25) drop-shadow(0 0 18px #ff3fa4)':'brightness(1.05) saturate(1.06) drop-shadow(0 6px 4px rgba(3,2,8,.72))'});ctx.restore();
         if(p.guarding){ctx.save();ctx.strokeStyle='#59efff';ctx.fillStyle='rgba(89,239,255,.14)';ctx.lineWidth=5;ctx.shadowColor='#59efff';ctx.shadowBlur=18;ctx.beginPath();ctx.ellipse(x+(p.facing||1)*48,p.y+82,32,72,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
-        p.visualFrame=arsenalFrame;p.visualSet='arsenal-persistent';p.visualScale=visualScale;p.visualHeight=targetHeight;p.visualBodyHeight=230;p.visualBottom=bottom;return true;
+        p.visualFrame=arsenalFrame;p.visualSet='arsenal-animated';p.visualPose=pose;p.visualMotionFrame=runCycle;p.visualScale=visualScale;p.visualHeight=targetHeight;p.visualBodyHeight=230;p.visualBottom=bottom;return true;
       }
       let image=this.art.zanaLocomotion,bounds=ZANA_LOCOMOTION_BOUNDS,frame=0,action=false;
       if(p.hurtTimer>0){image=this.art.zanaActions;bounds=ZANA_ACTION_BOUNDS;frame=5;action=true;}
@@ -1141,6 +1183,28 @@
       ctx.save();ctx.translate(x,bottom);ctx.rotate(lean*(p.facing||1));ctx.scale(1+squash,1-squash);ctx.translate(-x,-bottom);
       ZT.draw.atlasFrame(ctx,image,{cols:4,rows:2,frame,bounds,x,bottom,width,flip:p.facing||1,alpha,filter:p.specialFlash>0?'brightness(1.65) saturate(1.35) drop-shadow(0 0 14px #c7ff39)':p.hurtTimer>0?'brightness(1.55) saturate(.7)':'brightness(1.08) saturate(1.08) contrast(1.03) drop-shadow(0 5px 3px rgba(3,2,8,.72))'});ctx.restore();
       p.visualFrame=frame;p.visualSet=action?'actions':'locomotion';p.visualScale=visualScale;p.visualHeight=targetHeight;p.visualBodyHeight=230;p.visualBottom=bottom;return true;
+    }
+
+    drawArsenalLocomotion(ctx,p,arsenalFrame) {
+      const locomotion=this.art.zanaLocomotion,arsenal=this.art.zanaArsenal;if(!locomotion?.complete||!locomotion.naturalWidth||!arsenal?.complete||!arsenal.naturalWidth)return false;
+      const motionTime=p.animTime||this.time,moving=p.onGround&&Math.abs(p.vx)>45,runCycle=Math.floor(motionTime*11)%4;
+      let frame=0,pose='idle';
+      if(p.grapple){frame=7;pose='grapple';}
+      else if(!p.onGround){frame=p.vy<0?5:6;pose=p.vy<0?'jump-rise':'jump-fall';}
+      else if(p.crouching){frame=6;pose='crouch';}
+      else if(moving){frame=[2,3,4,3][runCycle];pose=`run-${runCycle}`;}
+      else frame=Math.floor(motionTime*2.05/2)%2;
+      const bound=ZANA_LOCOMOTION_BOUNDS[frame],height=bound.h*ZANA_LOCOMOTION_SCALE,scale=height/bound.h,width=bound.w*scale,x=p.x-this.camera.x+p.w/2,bob=moving?-Math.abs(Math.sin(motionTime*11))*2:0,bottom=p.y+p.h+4+bob,facing=p.facing||1,lean=moving?-facing*.035:!p.onGround?facing*clamp(p.vy/900,-.06,.06):0,alpha=p.invulnerable>0&&Math.floor(this.time*18)%2===0?.46:1;
+      ZT.draw.shadow(ctx,x,p.y+p.h+5,moving?54:46,!p.onGround?.12:.34);
+      if(arsenalFrame===6){const aura=ZANA_ARSENAL_BOUNDS[6],auraHeight=248,auraWidth=aura.w*(auraHeight/aura.h);ZT.draw.atlasFrame(ctx,arsenal,{cols:4,rows:2,frame:6,bounds:ZANA_ARSENAL_BOUNDS,x,bottom:p.y+p.h+11,width:auraWidth,flip:facing,alpha:.58,filter:'brightness(1.25) saturate(1.4) drop-shadow(0 0 18px rgba(255,240,122,.7))'});}
+      ctx.save();ctx.translate(x,bottom);ctx.rotate(lean);ctx.translate(-x,-bottom);ZT.draw.atlasFrame(ctx,locomotion,{cols:4,rows:2,frame,bounds:ZANA_LOCOMOTION_BOUNDS,x,bottom,width,flip:facing,alpha,filter:'brightness(1.07) saturate(1.08) drop-shadow(0 5px 3px rgba(3,2,8,.72))'});ctx.restore();
+      if(arsenalFrame!==6&&arsenalFrame!==7){
+        const rig=ZANA_ARSENAL_BOUNDS[arsenalFrame],fullScale=230/rig.h,fullWidth=rig.w*fullScale,fullHeight=rig.h*fullScale,startRatio=arsenalFrame===3?.31:arsenalFrame>=4?.35:.42,topRatio=arsenalFrame===3?.15:.2,endRatio=arsenalFrame===3?.88:.78;
+        const sx0=rig.x+rig.w*startRatio,sy0=rig.y+rig.h*topRatio,sw=rig.w*(1-startRatio),sh=rig.h*(endRatio-topRatio),cellW=arsenal.naturalWidth/4,cellH=arsenal.naturalHeight/2,col=arsenalFrame%4,row=Math.floor(arsenalFrame/4),dx=-fullWidth/2+(sx0-rig.x)*fullScale,dy=-fullHeight+(sy0-rig.y)*fullScale;
+        ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,bottom);ctx.scale(facing,1);ctx.rotate(moving?-facing*.012:0);ctx.filter='brightness(1.04) saturate(1.08) drop-shadow(0 4px 3px rgba(3,2,8,.7))';ctx.drawImage(arsenal,col*cellW+sx0,row*cellH+sy0,sw,sh,dx,dy,sw*fullScale,sh*fullScale);ctx.restore();
+      }
+      if(moving){ctx.save();ctx.fillStyle='rgba(196,167,139,.28)';for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x-facing*(34+i*13),p.y+p.h+2-i*2,3+i*1.3,0,Math.PI*2);ctx.fill();}ctx.restore();}
+      p.visualFrame=arsenalFrame;p.visualSet='arsenal-animated';p.visualPose=pose;p.visualMotionFrame=runCycle;p.visualScale=scale;p.visualHeight=230;p.visualBodyHeight=230;p.visualBottom=bottom;return true;
     }
 
     drawPersistentWeaponRig(ctx,p) {
