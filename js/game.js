@@ -79,6 +79,17 @@
     {x:77,y:65,w:334,h:316},{x:47,y:66,w:362,h:313},{x:50,y:67,w:368,h:313},{x:6,y:71,w:405,h:308},
     {x:28,y:77,w:414,h:284},{x:29,y:57,w:414,h:308},{x:3,y:0,w:427,h:372},{x:32,y:60,w:390,h:307}
   ];
+  // Recortes que contienen solamente el arma de cada pose del arsenal.
+  // Nunca deben incluir cara, torso o piernas: la locomoción completa se
+  // dibuja debajo y estos recortes siguen las manos durante la carrera.
+  const ZANA_WEAPON_RIGS=[
+    null,
+    {x:246,y:190,w:136,h:74,drawW:96,dx:32,dy:-122,angle:-.01},
+    {x:266,y:190,w:163,h:82,drawW:118,dx:35,dy:-123,angle:-.012},
+    {x:215,y:191,w:228,h:106,drawW:178,dx:24,dy:-128,angle:-.016},
+    {x:225,y:198,w:218,h:104,drawW:176,dx:24,dy:-127,angle:-.014},
+    {x:224,y:194,w:219,h:108,drawW:182,dx:23,dy:-130,angle:-.014}
+  ];
   // Las hojas de locomoción y arsenal fueron dibujadas a escala interna estable.
   // Mantener un único factor evita agrandar poses agachadas para llenar el recorte.
   const ZANA_LOCOMOTION_SCALE=.7;
@@ -1198,10 +1209,9 @@
       ZT.draw.shadow(ctx,x,p.y+p.h+5,moving?54:46,!p.onGround?.12:.34);
       if(arsenalFrame===6){const aura=ZANA_ARSENAL_BOUNDS[6],auraHeight=248,auraWidth=aura.w*(auraHeight/aura.h);ZT.draw.atlasFrame(ctx,arsenal,{cols:4,rows:2,frame:6,bounds:ZANA_ARSENAL_BOUNDS,x,bottom:p.y+p.h+11,width:auraWidth,flip:facing,alpha:.58,filter:'brightness(1.25) saturate(1.4) drop-shadow(0 0 18px rgba(255,240,122,.7))'});}
       ctx.save();ctx.translate(x,bottom);ctx.rotate(lean);ctx.translate(-x,-bottom);ZT.draw.atlasFrame(ctx,locomotion,{cols:4,rows:2,frame,bounds:ZANA_LOCOMOTION_BOUNDS,x,bottom,width,flip:facing,alpha,filter:'brightness(1.07) saturate(1.08) drop-shadow(0 5px 3px rgba(3,2,8,.72))'});ctx.restore();
-      if(arsenalFrame!==6&&arsenalFrame!==7){
-        const rig=ZANA_ARSENAL_BOUNDS[arsenalFrame],fullScale=230/rig.h,fullWidth=rig.w*fullScale,fullHeight=rig.h*fullScale,startRatio=arsenalFrame===3?.31:arsenalFrame>=4?.35:.42,topRatio=arsenalFrame===3?.15:.2,endRatio=arsenalFrame===3?.88:.78;
-        const sx0=rig.x+rig.w*startRatio,sy0=rig.y+rig.h*topRatio,sw=rig.w*(1-startRatio),sh=rig.h*(endRatio-topRatio),cellW=arsenal.naturalWidth/4,cellH=arsenal.naturalHeight/2,col=arsenalFrame%4,row=Math.floor(arsenalFrame/4),dx=-fullWidth/2+(sx0-rig.x)*fullScale,dy=-fullHeight+(sy0-rig.y)*fullScale;
-        ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,bottom);ctx.scale(facing,1);ctx.rotate(moving?-facing*.012:0);ctx.filter='brightness(1.04) saturate(1.08) drop-shadow(0 4px 3px rgba(3,2,8,.7))';ctx.drawImage(arsenal,col*cellW+sx0,row*cellH+sy0,sw,sh,dx,dy,sw*fullScale,sh*fullScale);ctx.restore();
+      if(arsenalFrame>0&&arsenalFrame<6){
+        const rig=ZANA_WEAPON_RIGS[arsenalFrame],cellW=arsenal.naturalWidth/4,cellH=arsenal.naturalHeight/2,col=arsenalFrame%4,row=Math.floor(arsenalFrame/4),weaponScale=rig.drawW/rig.w,weaponH=rig.h*weaponScale,handBob=moving?Math.sin(motionTime*11)*2.2:0;
+        ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,bottom);ctx.scale(facing,1);ctx.rotate(rig.angle+(moving?-.012:0));ctx.filter='brightness(1.04) saturate(1.08) drop-shadow(0 4px 3px rgba(3,2,8,.7))';ctx.drawImage(arsenal,col*cellW+rig.x,row*cellH+rig.y,rig.w,rig.h,rig.dx-rig.drawW/2,rig.dy+handBob,rig.drawW,weaponH);ctx.restore();
       }
       if(moving){ctx.save();ctx.fillStyle='rgba(196,167,139,.28)';for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x-facing*(34+i*13),p.y+p.h+2-i*2,3+i*1.3,0,Math.PI*2);ctx.fill();}ctx.restore();}
       p.visualFrame=arsenalFrame;p.visualSet='arsenal-animated';p.visualPose=pose;p.visualMotionFrame=runCycle;p.visualScale=scale;p.visualHeight=230;p.visualBodyHeight=230;p.visualBottom=bottom;return true;
