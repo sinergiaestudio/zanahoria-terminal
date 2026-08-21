@@ -1,6 +1,10 @@
 # ZANAHORIA TERMINAL: AMOR EN ESCABECHE
 
-Jugá online: **https://sinergiaestudio.github.io/zanahoria-terminal/**
+Jugá online: **https://sinergiaestudio.github.io/zanahoria-terminal-con-yaco/**
+
+> **Proyecto padre e hijo.** Este juego fue creado por **Ariel Marcelo Gómez junto a su hijo Yaco Gómez** para enseñarle, de manera práctica, cómo se imagina, diseña, programa, prueba y publica un videojuego.
+
+El repositorio queda publicado para que cualquier persona pueda jugarlo, estudiarlo, aprender de su código y crear sus propias variantes conforme a la licencia MIT.
 
 > **“El amor es rojo. La ciudad también.”**
 
@@ -199,6 +203,6 @@ Zanahoria Terminal/
 
 ## Créditos y licencia
 
-Diseño, código, dirección artística, ilustraciones, narrativa, banda sonora suministrada y audio procedural. Autoría: **Ariel Marcelo Gómez**.
+Diseño, código, dirección artística, ilustraciones, narrativa, banda sonora suministrada y audio procedural. Creado por **Ariel Marcelo Gómez y Yaco Gómez** como un proyecto compartido para aprender a desarrollar videojuegos.
 
 Distribuido bajo la licencia MIT incluida en `LICENSE`.
