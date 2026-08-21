@@ -15,8 +15,7 @@ const path = require('path');
   for(let tier=0;tier<7;tier++){
     await page.evaluate((tier)=>{const g=window.__ZT_TEST__.game,p=g.player;g.setWeaponTier(tier,false);p.powerUpFlash=0;p.powerDownFlash=0;p.specialFlash=0;p.interactingTimer=0;p.hurtTimer=0;p.guarding=false;p.crouching=false;p.shootFlash=0;p.onGround=true;p.vx=280;p.animTime=0;g.camera.x=0;},tier);
     const frames=[];for(let frame=0;frame<4;frame++){const pose=await page.evaluate((frame)=>{const g=window.__ZT_TEST__.game,p=g.player;p.vx=280;p.onGround=true;p.animTime=frame/11+.002;g.drawGeneratedPlayer(g.ctx);return{tier:g.weaponTier,weaponFrame:p.visualFrame,set:p.visualSet,pose:p.visualPose,motion:p.visualMotionFrame,height:p.visualHeight,bottom:p.visualBottom-(p.y+p.h)};},frame);frames.push(pose);}
-    if(tier===0){assert(new Set(frames.map((item)=>item.weaponFrame)).size>=3&&frames.every((item)=>item.set==='locomotion'),'Arma 1: la locomoción base no alterna cuadros.');}
-    else{assert(new Set(frames.map((item)=>item.pose)).size>=3,`Arma ${tier+1}: correr no alterna cuadros visibles.`);assert(frames.every((item)=>item.weaponFrame===tier&&item.set==='arsenal-animated'),`Arma ${tier+1}: el arma no persiste en la locomoción.`);}
+    assert(new Set(frames.map((item)=>item.pose)).size>=3,`Arma ${tier+1}: correr no alterna cuadros visibles.`);assert(frames.every((item)=>item.weaponFrame===tier&&item.set==='arsenal-animated'),`Arma ${tier+1}: el arma no persiste en la locomoción.`);
     arsenal.push(frames);
     if([0,3,6].includes(tier)){const data=await page.evaluate(()=>{const g=window.__ZT_TEST__.game,p=g.player;p.vx=280;p.onGround=true;p.animTime=.19;g.draw();return g.canvas.toDataURL('image/png');});fs.writeFileSync(path.join(out,`weapon-${tier+1}-running.png`),Buffer.from(data.split(',')[1],'base64'));}
   }
@@ -25,7 +24,7 @@ const path = require('path');
   const states=await page.evaluate(()=>{const g=window.__ZT_TEST__.game,p=g.player,matrix=[];for(let tier=0;tier<7;tier++){g.setWeaponTier(tier,false);p.powerUpFlash=0;p.powerDownFlash=0;p.specialFlash=0;p.interactingTimer=0;const sample=(name,setup)=>{p.hurtTimer=0;p.guarding=false;p.crouching=false;p.shootFlash=0;p.onGround=true;p.vx=0;p.vy=0;setup();g.drawGeneratedPlayer(g.ctx);return{tier,name,set:p.visualSet,pose:p.visualPose,weapon:p.visualFrame,height:p.visualHeight};};matrix.push(...[sample('idle',()=>{}),sample('run',()=>{p.vx=280;}),sample('jump',()=>{p.onGround=false;p.vy=-350;}),sample('fall',()=>{p.onGround=false;p.vy=420;}),sample('shoot',()=>{p.shootFlash=.15;}),sample('guard',()=>{p.guarding=true;}),sample('crouch',()=>{p.crouching=true;})]);}return matrix;});
   assert(states.length===49,'La matriz no cubre las 7 armas en los 7 estados principales.');
   assert(states.filter((item)=>item.tier>0).every((item)=>item.set==='arsenal-animated'&&item.weapon===item.tier&&item.height===230),'Alguna arma mejorada desaparece o cambia de escala en un estado de Zana.');
-  assert(states.filter((item)=>item.tier===0).every((item)=>['locomotion','actions'].includes(item.set)),'El arma inicial pierde sus animaciones base.');
+  assert(states.filter((item)=>item.tier===0&&item.name!=='guard').every((item)=>item.set==='arsenal-animated'&&item.weapon===0),'El arma inicial no acompaña la locomoción articulada.');assert(states.find((item)=>item.tier===0&&item.name==='guard')?.set==='actions','El arma inicial pierde la pose propia de escudo.');
   const contact=[];
   for(let level=1;level<=8;level++){
     await startLevel(level);

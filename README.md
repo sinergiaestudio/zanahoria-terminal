@@ -1,6 +1,6 @@
 # ZANAHORIA TERMINAL: AMOR EN ESCABECHE
 
-Jugá online: **https://sinergiaestudio.github.io/zanahoria-terminal-con-yaco/**
+Jugá online: **https://sinergiaestudio.github.io/ZT-AE/**
 
 > **Proyecto padre e hijo.** Este juego fue creado por **Ariel Marcelo Gómez junto a su hijo Yaco Gómez** para enseñarle, de manera práctica, cómo se imagina, diseña, programa, prueba y publica un videojuego.
 
