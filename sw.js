@@ -1,4 +1,4 @@
-const CACHE='zanahoria-terminal-v16';
+const CACHE='zanahoria-terminal-v17';
 const SHELL=['./','./index.html','./css/styles.css','./js/audio.js','./js/input.js','./js/entities.js','./js/level2.js','./js/level3.js','./js/level4.js','./js/level5plus.js','./js/game.js','./js/main.js','./manifest.webmanifest'];
 
 self.addEventListener('install',(event)=>{
