@@ -128,6 +128,7 @@
       this.masterFreed = 0;
       this.gateAssist = 0;
       this.ratingDecayDelay = 0;
+      this.flowBoost = 0;
       this.weapon = {
         id: 'prismEditor', label: 'EDITORA PRISMA', color: '#59efff', cooldown: .17,
         cost: 5.5, speed: 1020, damage: 1.7, life: 1.45, kind: 'frame', spread: [0], pierce: 1
@@ -166,7 +167,7 @@
         [10080, 410], [11620, 345], [13180, 390], [14820, 320], [16680, 405], [18120, 340]
       ].map(([x, y], index) => ({
         x, y, w: 34, h: 42, index, collected: false,
-        reward: index === 6 ? 'life' : index % 3 === 1 ? 'upgrade' : 'health'
+        reward: [1,3,5,7,9,11].includes(index) ? 'upgrade' : index === 6 ? 'life' : 'health'
       }));
       this.elevator = { started: false, complete: false, progress: 0, round: 0, cueShield: 0, ritaCut: false };
       this.ride = { active: false, complete: false, x: 12580, speed: 330, flash: 0 };
@@ -242,6 +243,7 @@
 
     begin() {
       const g = this.game;
+      const carryTier = g.weaponTier || 0;
       this.loadArt();
       this.reset();
       g.campaignLevel = 4;
@@ -256,7 +258,7 @@
       g.crates = [];
       g.collectibles = [];
       g.hazards = [];
-      g.setWeaponTier(0, false);
+      g.setWeaponTier(carryTier, false);
       g.gameTime = 0;
       g.kills = 0;
       g.collected = 0;
@@ -265,7 +267,7 @@
       g.checkpoint = { active: false, x: 180, y: FLOOR - g.player.h };
       g.boss.active = false;
       g.rita = this.rita;
-      g.rita.weaponTier = 0;
+      g.rita.weaponTier = carryTier;
       g.bullets.clear();
       g.particles.clear();
       g.camera.x = 0;
@@ -282,6 +284,7 @@
       const g = this.game;
       if (fromGameOver && !g.infiniteLives) g.lives = 3;
       const special = g.player.specialCharge || 0;
+      const tier = g.weaponTier || 0;
       const spawn = g.checkpoint.active ? g.checkpoint : { x: 180, y: FLOOR - 92 };
       g.player = g.makePlayer();
       g.player.retries = g.lives;
@@ -296,8 +299,8 @@
       this.rita.vy = 0;
       this.rita.state = 'idle';
       this.rita.onGround = true;
-      this.rita.weaponTier = 0;
-      g.setWeaponTier(0, false);
+      this.rita.weaponTier = tier;
+      g.setWeaponTier(tier, false);
       if (g.player.x >= 12600 && g.player.x < 15800) {
         this.ride.active = true;
         this.ride.x = Math.max(12600, g.player.x - 180);
@@ -369,6 +372,9 @@
 
       this.updateStagePieces(dt);
       g.updatePlayer(dt);
+      const nearbyThreat=this.enemies.some((enemy)=>!enemy.defeated&&Math.abs(enemy.x-g.player.x)<560),nearbyTask=this.cueConsoles.some((console)=>!console.used&&Math.abs(console.x-g.player.x)<420);
+      this.flowBoost=!this.boss.active&&!this.ride.active&&!(this.elevator.started&&!this.elevator.complete)&&g.player.onGround&&!nearbyThreat&&!nearbyTask&&Math.abs(g.player.vx)>260?105:0;
+      if(this.flowBoost)g.player.x+=Math.sign(g.player.vx)*this.flowBoost*dt;
       g.player.x = clamp(g.player.x, 0, WORLD_WIDTH - g.player.w);
       this.updateInteractions(interactPressed);
       this.updateSpotlights();
@@ -543,21 +549,21 @@
       }
       if (!e.started || e.complete) return;
       e.progress += dt;
-      const nextRound = Math.min(3, Math.floor(e.progress / 5) + 1);
+      const nextRound = Math.min(3, Math.floor(e.progress / 3.6) + 1);
       if (nextRound !== e.round) {
         e.round = nextRound;
         g.audio.sfx('applause');
         this.addStyle('resistencia', 5);
         g.ui.toast(`PISO ${e.round * 13} · FORMATO ${e.round}/3`, 1.2);
       }
-      if (!e.ritaCut && e.progress > 9.5) {
+      if (!e.ritaCut && e.progress > 6.5) {
         e.ritaCut = true;
         this.rita.state = 'cable';
         this.rita.timer = 1.1;
         this.addStyle('rita', 10);
         g.ui.subtitle('RITA', 'Yo corto la tanda. Vos intentá no convertirte en contenido.', 2.5);
       }
-      if (e.progress >= 16.5) {
+      if (e.progress >= 11.4) {
         e.complete = true;
         g.addScore(2200);
         g.audio.sfx('checkpoint');
@@ -1711,7 +1717,8 @@
         background: BACKGROUND_PANELS.find((panel) => g.player.x >= panel.x && g.player.x < panel.x + panel.w)?.key || 'control',
         art: Object.fromEntries(Object.entries(this.art).map(([key, image]) => [key, image.naturalWidth || 0])),
         worldWidth: WORLD_WIDTH,
-        completion: Number((g.player.x / WORLD_WIDTH * 100).toFixed(1))
+        completion: Number((g.player.x / WORLD_WIDTH * 100).toFixed(1)),
+        pacing: { directorSprint: 105, elevatorSeconds: 11.4, activeBoost: this.flowBoost }
       };
     }
 

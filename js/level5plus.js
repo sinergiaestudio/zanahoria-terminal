@@ -22,7 +22,7 @@
 
   const LEVELS = {
     5: {
-      key: 'harbor', name: 'PUERTO SALMUERA', boss: 'ALMIRANTE VINAGRE', world: 17600,
+      key: 'harbor', name: 'PUERTO SALMUERA', boss: 'ALMIRANTE VINAGRE', world: 15200, challenge:'MAREA TÁCTICA',
       background: 'assets/images/level5-puerto-salmuera-v1.webp', color: '#58efff', warm: '#ff9b54',
       track: 'level2', theme: 'street', special: 'MAREA INVERSA', enemyFrames: [0,4], prop: 0,
       weapon: {id:'brineHarpoon',label:'ARPÓN DE SALMUERA',kind:'harpoon',color:'#58efff',cooldown:.22,cost:6.5,speed:980,damage:1.65,life:1.55,spread:[0],pierce:1},
@@ -36,7 +36,7 @@
       interaction: 'valve', ride: 'skiff'
     },
     6: {
-      key: 'tower', name: 'TORRE FERMENTO', boss: 'ABAD BURBUJA', world: 18400,
+      key: 'tower', name: 'TORRE FERMENTO', boss: 'ABAD BURBUJA', world: 15600, challenge:'PRESIÓN Y ALTURA',
       background: 'assets/images/level6-torre-fermento-v1.webp', color: '#f5d36a', warm: '#ff5f67',
       track: 'level3', theme: 'garden', special: 'LEVADURA CERO', enemyFrames: [1,5], prop: 1,
       weapon: {id:'foamNeedle',label:'AGUJA ESPUMANTE',kind:'foam',color:'#f5d36a',cooldown:.18,cost:5.8,speed:930,damage:1.5,life:1.6,spread:[-.03,.03],pierce:0},
@@ -50,7 +50,7 @@
       interaction: 'valve', ride: 'bubble'
     },
     7: {
-      key: 'district', name: 'DISTRITO LICUADORA', boss: 'INGENIERO CENTRÍFUGO', world: 19400,
+      key: 'district', name: 'DISTRITO LICUADORA', boss: 'INGENIERO CENTRÍFUGO', world: 16200, challenge:'CARGA CONTRA CORRIENTE',
       background: 'assets/images/level7-distrito-licuadora-v1.webp', color: '#ff9a35', warm: '#ff3fa4',
       track: 'level1', theme: 'train', special: 'HUELGA CENTRÍFUGA', enemyFrames: [2,6], prop: 2,
       weapon: {id:'rotorKey',label:'LLAVE CENTRÍFUGA',kind:'disc',color:'#ff9a35',cooldown:.2,cost:6.2,speed:880,damage:1.8,life:1.7,spread:[0],pierce:2},
@@ -64,7 +64,7 @@
       interaction: 'switch', ride: 'core'
     },
     8: {
-      key: 'finale', name: 'NÚCLEO DE LA MAÑANA', boss: 'REY DÉTOX · EXTRACTOR CERO', world: 20600,
+      key: 'finale', name: 'NÚCLEO DE LA MAÑANA', boss: 'REY DÉTOX · EXTRACTOR CERO', world: 17000, challenge:'RELEVO DE DOS',
       background: 'assets/images/level8-nucleo-manana-v1.webp', color: '#ff7b38', warm: '#58efff',
       track: 'intro', theme: 'boss', special: 'AMOR EN ESCABECHE', enemyFrames: [3,7], prop: 3,
       weapon: {id:'dawnSeal',label:'SELLO AURORA',kind:'sun',color:'#ff7b38',cooldown:.16,cost:5.4,speed:1060,damage:1.75,life:1.55,spread:[-.035,.035],pierce:1},
@@ -106,23 +106,25 @@
       this.config = LEVELS[this.level];
       this.loadArt();
       this.reset();
-      const g=this.game,c=this.config;
+      const g=this.game,c=this.config,carryTier=g.weaponTier||0;
       g.campaignLevel=this.level;g.collectibleTotal=12;g.specialName=c.special;g.player=g.makePlayer();g.player.x=180;g.player.y=FLOOR-g.player.h;g.player.onGround=true;
-      g.platforms=this.platforms;g.enemies=this.enemies;g.crates=[];g.collectibles=this.pickups;g.hazards=[];g.setWeaponTier(0,false);Object.assign(g.weapon,c.weapon);g.player.weaponTier=0;
+      g.platforms=this.platforms;g.enemies=this.enemies;g.crates=[];g.collectibles=this.pickups;g.hazards=[];g.setWeaponTier(carryTier,false);g.player.weaponTier=carryTier;
       g.gameTime=0;g.kills=0;g.collected=0;g.combo=1;g.comboTimer=0;g.checkpoint={active:false,x:180,y:FLOOR-g.player.h};g.boss=this.boss;g.rita=this.rita;g.bullets.clear();g.particles.clear();g.camera.x=0;g.lastDamage={timer:0,label:'',x:0};
       g.state=`level${this.level}Intro`;g.ui.showGameplay(false);g.ui.showBoss(false);g.audio.setMusicTrack(c.track);g.audio.setTheme(c.theme);g.input.reset();
     }
 
     reset() {
       const c=this.config,span=c.world/5;
-      this.time=0;this.sector=0;this.introStep=0;this.introTimer=0;this.bossIntroStep=0;this.bossIntroTimer=0;this.endingTimer=0;this.bossTriggered=false;this.gateHint=0;this.lastProgressX=0;this.stuckTimer=0;this.pressure=0;this.conveyorDir=1;this.coreCarried=false;this.coreDelivered=false;this.rideActive=false;this.rideComplete=false;this.relayCount=0;
+      this.time=0;this.sector=0;this.introStep=0;this.introTimer=0;this.bossIntroStep=0;this.bossIntroTimer=0;this.endingTimer=0;this.bossTriggered=false;this.gateHint=0;this.lastProgressX=0;this.stuckTimer=0;this.pressure=this.level===6?34:0;this.tideShift=0;this.conveyorDir=1;this.coreCarried=false;this.coreDelivered=false;this.rideActive=false;this.rideComplete=false;this.relayCount=0;this.challengeTimer=1.2;this.challengePulse=0;this.bossAttackIndex=0;this.bossPattern='';
       this.sectorXs=[0,span,span*2,span*3,span*4];
-      this.mechanisms=[.68,1.63,2.63,3.62].map((m,index)=>({x:span*m,y:FLOOR-128,index,solved:false,active:false,actor:'',pulse:0}));
+      const mechanismRatios=this.level===5?[.58,1.52,3.48]:this.level===6?[.7,1.55,3.42]:this.level===7?[.62,1.6,2.58,3.44]:[.56,1.48,2.52,3.46];
+      this.mechanisms=mechanismRatios.map((m,index)=>({x:span*m,y:FLOOR-128,index,solved:false,active:false,actor:'',pulse:0,gate:this.level===8||index===0||index===mechanismRatios.length-1}));
       this.vehicle={x:span*2+.32*span,y:FLOOR-74,w:170,h:74,active:false};
       this.core={x:span*2+.22*span,y:FLOOR-88,w:84,h:88,collected:false,delivered:false};
       this.platforms=this.buildPlatforms();this.enemies=this.buildEnemies();this.pickups=this.buildPickups();
       const col=this.level-5;
-      this.boss={x:c.world-1500,y:FLOOR-390,w:300,h:390,hp:260+(this.level-5)*45,maxHp:260+(this.level-5)*45,phase:1,state:'dormant',timer:0,active:false,vulnerable:this.level<8,attackDone:false,hurt:0,frame:col,dir:-1,conduits:0};
+      const bossHp={5:210,6:235,7:260,8:315}[this.level];
+      this.boss={x:c.world-1500,y:FLOOR-390,w:300,h:390,hp:bossHp,maxHp:bossHp,phase:1,state:'dormant',timer:0,active:false,vulnerable:this.level<8,attackDone:false,hurt:0,frame:col,dir:-1,conduits:0,pattern:''};
       this.rita={x:90,y:FLOOR-108,w:58,h:108,vx:0,vy:0,onGround:true,dir:1,state:'idle',timer:0,cooldown:0,healCooldown:0,weaponTier:0,active:true};
       this.bossHazards=[];
       this.arenaConduits=[-480,0,480].map((offset,index)=>({x:this.boss.x+this.boss.w/2+offset,y:FLOOR-118,index,active:false,pulse:0}));
@@ -151,13 +153,13 @@
     buildEnemies() {
       const c=this.config,list=[],span=c.world/5;
       for(let s=0;s<4;s++){
-        for(let i=0;i<5;i++){const air=i%3===1,frame=air?c.enemyFrames[1]:c.enemyFrames[0],x=s*span+850+i*(span-1250)/4;list.push(this.makeEnemy(frame,x,air,s*5+i));}
+        const count=this.level===8?5:4;for(let i=0;i<count;i++){const air=(i+s)%3===1,frame=air?c.enemyFrames[1]:c.enemyFrames[0],x=s*span+780+i*(span-1120)/(count-1);list.push(this.makeEnemy(frame,x,air,s*5+i));}
       }
       return list;
     }
 
     buildPickups() {
-      const c=this.config,spots=[];for(let i=0;i<12;i++){const x=620+i*(c.world-2500)/11,y=i%4===1?330:i%4===2?430:520;spots.push({x,y,w:28,h:38,index:i,collected:false,reward:i===4||i===9?'life':i%3===1?'upgrade':'nutrient'});}return spots;
+      const c=this.config,spots=[],upgrades=new Set([0,2,4,6,8,10]),lives=new Set([5,11]);for(let i=0;i<12;i++){const x=620+i*(c.world-2500)/11,y=i%4===1?330:i%4===2?430:520;spots.push({x,y,w:28,h:38,index:i,collected:false,reward:upgrades.has(i)?'upgrade':lives.has(i)?'life':'nutrient'});}return spots;
     }
 
     start() {
@@ -165,7 +167,7 @@
     }
 
     respawn() {
-      const g=this.game,special=g.player?.specialCharge||0,spawn=g.checkpoint.active?g.checkpoint:{x:180,y:FLOOR-92};g.player=g.makePlayer();g.player.x=spawn.x;g.player.y=spawn.y;g.player.onGround=true;g.player.invulnerable=1.7;g.player.specialCharge=special;g.setWeaponTier(0,false);Object.assign(g.weapon,this.config.weapon);g.platforms=this.platforms;g.enemies=this.enemies;g.collectibles=this.pickups;g.boss=this.boss;this.rita.x=g.player.x-100;this.rita.y=FLOOR-this.rita.h;this.rita.state='idle';g.rita=this.rita;g.bullets.clear();g.camera.x=clamp(g.player.x-320,0,this.config.world-W);g.state=`level${this.level}`;g.ui.showGameplay(true);g.ui.showGameOver(false);g.ui.showPause(false);this.showSector(this.sectorForX(g.player.x),true);g.ui.toast(`${g.infiniteLives?'VIDAS ∞':`VIDAS ${g.lives}`} · REINGRESO EN ${this.config.name}`,1.8);g.input.reset();g.canvas.focus();
+      const g=this.game,special=g.player?.specialCharge||0,tier=g.weaponTier||0,spawn=g.checkpoint.active?g.checkpoint:{x:180,y:FLOOR-92};g.player=g.makePlayer();g.player.x=spawn.x;g.player.y=spawn.y;g.player.onGround=true;g.player.invulnerable=1.7;g.player.specialCharge=special;g.setWeaponTier(tier,false);g.platforms=this.platforms;g.enemies=this.enemies;g.collectibles=this.pickups;g.boss=this.boss;this.rita.x=g.player.x-100;this.rita.y=FLOOR-this.rita.h;this.rita.state='idle';this.rita.weaponTier=tier;g.rita=this.rita;g.bullets.clear();g.camera.x=clamp(g.player.x-320,0,this.config.world-W);g.state=`level${this.level}`;g.ui.showGameplay(true);g.ui.showGameOver(false);g.ui.showPause(false);this.showSector(this.sectorForX(g.player.x),true);g.ui.toast(`${g.infiniteLives?'VIDAS ∞':`VIDAS ${g.lives}`} · REINGRESO · ARMA ${tier+1}/7`,1.8);g.input.reset();g.canvas.focus();
     }
 
     updateIntro(dt) {
@@ -197,9 +199,9 @@
       if(this.level===8){const nearby=this.enemies.some(e=>!e.defeated&&Math.abs(e.x-mechanism.x)<520);if(nearby){g.audio.sfx('empty');g.ui.toast('SELLO CUSTODIADO · DESPEJÁ EL ÁREA PRIMERO',1.2);return;}}
       mechanism.solved=true;mechanism.active=true;mechanism.actor=this.level===8&&mechanism.index%2?'RITA':'ZANA';mechanism.pulse=1.2;
       if(mechanism.actor==='ZANA'){p.interactionKind=this.interactionKind();p.interactingTimer=.9;}
-      if(this.level===5)this.pressure=clamp(this.pressure+28,0,100);if(this.level===6)this.pressure=clamp(this.pressure+34,0,100);if(this.level===7){this.conveyorDir*=-1;if(mechanism.index===2){this.coreDelivered=true;this.coreCarried=false;this.core.delivered=true;}}
+      if(this.level===5)this.tideShift+=Math.PI;if(this.level===6)this.pressure=clamp(this.pressure-42,0,100);if(this.level===7){this.conveyorDir*=-1;if(mechanism.index===2){this.coreDelivered=true;this.coreCarried=false;this.core.delivered=true;}}
       if(mechanism.actor==='RITA'){this.rita.state='lever';this.rita.timer=1;this.rita.x=lerp(this.rita.x,mechanism.x-70,.8);}
-      g.addScore(950+mechanism.index*120);g.audio.sfx('checkpoint');g.particles.burst(mechanism.x,mechanism.y+45,this.config.color,28,310,'star');g.ui.toast(`${mechanism.actor} · MECANISMO ${mechanism.index+1}/4 · RUTA LIBERADA`,1.5);
+      g.addScore(950+mechanism.index*120);g.audio.sfx('checkpoint');g.particles.burst(mechanism.x,mechanism.y+45,this.config.color,28,310,'star');g.ui.toast(`${mechanism.actor} · ${this.config.challenge} ${this.mechanisms.filter(m=>m.solved).length}/${this.mechanisms.length} · RUTA LIBERADA`,1.5);
     }
 
     startRide(kind) {
@@ -208,7 +210,21 @@
 
     updateUniqueMechanic(dt) {
       const g=this.game,p=g.player;
+      this.challengeTimer-=dt;
+      if(this.level===5){
+        this.pressure=(Math.sin(this.time*.82+this.tideShift)+1)*50;this.challengePulse=this.pressure/100;
+        const basin=p.x>this.sectorXs[1]+180&&p.x<this.sectorXs[2]-180;
+        if(basin&&this.pressure>91&&p.y+p.h>FLOOR-115&&this.challengeTimer<=0){this.challengeTimer=2.4;g.damagePlayer(1,p.x+180,'MAREA ALTA · BUSCÁ LA RUTA SUPERIOR');g.ui.toast('MAREA ALTA · SUBÍ O INVERTILA CON W',1.25);}
+      }
+      if(this.level===6){
+        this.pressure=clamp(this.pressure+dt*(this.sector===1||this.sector===3?9:4.2),0,100);this.challengePulse=this.pressure/100;
+        if(this.pressure>78&&this.challengeTimer<=0){this.challengeTimer=2.1;const count=this.pressure>94?3:2;for(let i=0;i<count;i++)this.bossHazards.push({x:clamp(p.x-180+i*190,80,this.config.world-80),timer:.55+i*.16,life:1.7,active:false,hit:false,type:'steam'});g.ui.toast('PRESIÓN CRÍTICA · VENTILÁ CON W O CAMBIÁ DE ALTURA',1.35);}
+      }
       if(this.level===7){for(const platform of this.platforms)if(platform.kind==='conveyor'&&p.onGround&&p.x+p.w>platform.x&&p.x<platform.x+platform.w&&Math.abs(p.y+p.h-platform.y)<15)p.x+=this.conveyorDir*125*dt;if(this.coreCarried){p.vx*=.82;this.core.x=p.x+p.w/2+(p.facing||1)*32;this.core.y=p.y+18;}}
+      if(this.level===8){
+        const relay=this.mechanisms.find(m=>!m.solved&&m.index%2===1&&Math.abs(m.x-p.x)<300);
+        if(relay&&!this.enemies.some(e=>!e.defeated&&Math.abs(e.x-relay.x)<430)){relay.solved=true;relay.active=true;relay.actor='RITA';relay.pulse=1.2;this.rita.state='lever';this.rita.timer=1;this.relayCount++;g.addScore(1100);g.audio.sfx('checkpoint');g.ui.subtitle('RITA',`Yo tomo el relevo ${this.relayCount}. Vos abrí el siguiente.`,1.8);}
+      }
       if(!this.rideActive)return;
       const up=g.input.isDown('up'),down=g.input.isDown('down'),speed=this.level===5?315:260;this.vehicle.x+=speed*dt;this.vehicle.y=clamp(this.vehicle.y+((down?1:0)-(up?1:0))*250*dt,this.level===6?245:350,FLOOR-72);p.x=this.vehicle.x+36;p.y=this.vehicle.y-72;p.vx=speed;p.vy=0;p.onGround=false;p.invulnerable=Math.max(p.invulnerable,.08);this.rita.x=this.vehicle.x-54;this.rita.y=this.vehicle.y-104;this.rita.state='air';
       const end=this.sectorXs[3]-380;if(this.vehicle.x>=end){this.rideActive=false;this.rideComplete=true;p.x=end+150;p.y=FLOOR-p.h;p.vx=210;p.onGround=true;this.rita.y=FLOOR-this.rita.h;g.addScore(2400);g.audio.sfx('checkpoint');g.ui.toast(this.level===5?'TRAVESÍA COMPLETA · CÁPSULAS A SALVO':'ALTURA ALCANZADA · PRESIÓN ESTABLE',1.8);}
@@ -216,18 +232,33 @@
 
     enforceGates(dt) {
       const g=this.game,p=g.player;
-      for(const mechanism of this.mechanisms){const gateX=mechanism.x+430;if(mechanism.solved||p.x<gateX-50)continue;p.x=Math.min(p.x,gateX-52-p.w);p.vx=Math.min(0,p.vx);this.stuckTimer+=dt;if(this.gateHint<=0){this.gateHint=2.2;g.ui.toast(`PASO CERRADO · W EN ${this.level===7?'EL DESVÍO':'EL MECANISMO'} CYAN`,1.4);}break;}
+      for(const mechanism of this.mechanisms){const gateX=mechanism.x+430;if(!mechanism.gate||mechanism.solved||p.x<gateX-50)continue;p.x=Math.min(p.x,gateX-52-p.w);p.vx=Math.min(0,p.vx);this.stuckTimer+=dt;if(this.gateHint<=0){this.gateHint=2.2;g.ui.toast(`PASO CERRADO · ${this.level===8&&mechanism.index%2?'RITA LO ABRE AL DESPEJAR':'W EN EL MECANISMO ILUMINADO'}`,1.4);}break;}
     }
 
     updateEnemies(dt) {
       const g=this.game,p=g.player;
       for(const e of this.enemies){if(e.defeated)continue;e.hurt=Math.max(0,e.hurt-dt);e.cooldown-=dt;e.timer-=dt;if(Math.abs(e.x-p.x)>1250)continue;const dx=p.x-e.x;e.dir=dx?Math.sign(dx):e.dir;if(e.hurt>0)continue;
-        if(e.type==='frontierAir'){e.y=e.originY+Math.sin(this.time*2+e.originX*.01)*46;e.x+=Math.sin(this.time+e.originX)*22*dt;if(Math.abs(dx)<620&&e.timer<=0){e.state='telegraph';e.timer=.42;}if(e.state==='telegraph'&&e.timer<=0){const speed=clamp(dx*1.4,-390,390);g.bullets.acquire({x:e.x+e.w/2,y:e.y+e.h/2,w:18,h:12,vx:speed,vy:80,life:3,owner:'enemy',damage:1,color:this.config.warm,kind:'frontier',parried:false});e.state='patrol';e.timer=1.45;g.audio.sfx('shoot');}}
-        else if(e.state==='telegraph'){if(e.timer<=0){e.state='charge';e.timer=.58;e.vx=e.dir*(220+this.level*12);}}
-        else if(e.state==='charge'){e.x+=e.vx*dt;if(e.timer<=0){e.state='recover';e.timer=.48;}}
-        else {e.x+=e.dir*48*dt;if(Math.abs(e.x-e.originX)>125)e.dir*=-1;if(Math.abs(dx)<270&&e.timer<=0){e.state='telegraph';e.timer=.45;}}
+        if(this.level===5){
+          if(e.type==='frontierAir'){e.y=e.originY+Math.sin(this.time*2.4+e.originX*.01)*54;e.x+=Math.sin(this.time+e.originX)*25*dt;if(e.state!=='telegraph'&&Math.abs(dx)<660&&e.timer<=0){e.state='telegraph';e.timer=.34;}if(e.state==='telegraph'&&e.timer<=0){g.bullets.acquire({x:e.x+e.w/2,y:e.y+e.h/2,w:30,h:16,vx:clamp(dx*1.5,-460,460),vy:120,life:2.7,owner:'enemy',damage:1,color:this.config.warm,kind:'acidWave',parried:false});e.state='patrol';e.timer=1.55;}}
+          else this.updateChargingEnemy(e,dx,dt,330,.42);
+        }else if(this.level===6){
+          if(e.type==='frontierAir'){e.y=e.originY+Math.sin(this.time*1.55+e.originX*.008)*72;if(e.state!=='telegraph'&&Math.abs(dx)<700&&e.timer<=0){e.state='telegraph';e.timer=.5;}if(e.state==='telegraph'&&e.timer<=0){g.bullets.acquire({x:e.x+e.w/2,y:e.y+e.h/2,w:26,h:26,vx:clamp(dx*.72,-270,270),vy:-70,life:3.1,owner:'enemy',damage:1,color:'#f5d36a',kind:'foam',parried:false});e.state='patrol';e.timer=1.8;}}
+          else {e.x+=e.dir*32*dt;if(Math.abs(e.x-e.originX)>95)e.dir*=-1;if(e.state!=='telegraph'&&Math.abs(dx)<520&&e.timer<=0){e.state='telegraph';e.timer=.58;}if(e.state==='telegraph'&&e.timer<=0){this.bossHazards.push({x:p.x+p.w/2,timer:.5,life:1.55,active:false,hit:false,type:'steam'});e.state='patrol';e.timer=2.1;}}
+        }else if(this.level===7){
+          if(e.type==='frontierAir'){e.y=e.originY+Math.sin(this.time*3.1+e.originX)*32;e.x+=Math.sin(this.time*2+e.originX)*70*dt;if(e.state!=='telegraph'&&Math.abs(dx)<720&&e.timer<=0){e.state='telegraph';e.timer=.3;}if(e.state==='telegraph'&&e.timer<=0){g.bullets.acquire({x:e.x+e.w/2,y:e.y+e.h/2,w:30,h:30,vx:clamp(dx*1.55,-600,600),vy:0,life:2.3,owner:'enemy',damage:1,color:'#ff9a35',kind:'disc',parried:false});e.state='patrol';e.timer=1.3;}}
+          else this.updateChargingEnemy(e,dx,dt,430+this.conveyorDir*90,.3);
+        }else{
+          if(e.type==='frontierAir'){e.y=e.originY+Math.sin(this.time*2.5+e.originX)*62;if(e.state!=='telegraph'&&Math.abs(dx)<760&&e.timer<=0){e.state='telegraph';e.timer=.38;}if(e.state==='telegraph'&&e.timer<=0){for(const angle of [-.16,0,.16])g.bullets.acquire({x:e.x+e.w/2,y:e.y+e.h/2,w:24,h:16,vx:Math.sign(dx||1)*470,vy:angle*520,life:2.6,owner:'enemy',damage:1,color:'#58efff',kind:'sun',parried:false});e.state='patrol';e.timer=1.7;}}
+          else if(e.state==='telegraph'&&e.timer<=0){e.x=clamp(p.x+(e.dir>0?-250:250),0,this.config.world-e.w);e.state='charge';e.timer=.42;e.vx=e.dir*390;}else this.updateChargingEnemy(e,dx,dt,390,.28);
+        }
         if(!e.defeated&&overlap(e,p)&&e.cooldown<=0){g.damagePlayer(1,e.x,this.level===5?'ADUANA DE SAL':this.level===6?'PRESIÓN VIVA':this.level===7?'DIENTE INDUSTRIAL':'SELLO DE DESTINO');e.cooldown=1;}
       }
+    }
+
+    updateChargingEnemy(e,dx,dt,speed,telegraph) {
+      if(e.state==='telegraph'){if(e.timer<=0){e.state='charge';e.timer=.55;e.vx=e.dir*speed;}}
+      else if(e.state==='charge'){e.x+=e.vx*dt;if(e.timer<=0){e.state='recover';e.timer=.42;}}
+      else {e.x+=e.dir*46*dt;if(Math.abs(e.x-e.originX)>125)e.dir*=-1;if(Math.abs(dx)<300&&e.timer<=0){e.state='telegraph';e.timer=telegraph;}}
     }
 
     updateRita(dt) {
@@ -261,18 +292,40 @@
 
     updateBoss(dt) {
       const g=this.game,b=this.boss,p=g.player;b.timer-=dt;
-      if(b.state==='idle'&&b.timer<=0){b.state='telegraph';b.timer=Math.max(.48,.9-b.phase*.1);b.attackDone=false;}
+      if(b.state==='idle'&&b.timer<=0){b.pattern=this.nextBossPattern();this.bossPattern=b.pattern;b.state='telegraph';b.timer=Math.max(.52,.92-b.phase*.08);b.attackDone=false;b.vulnerable=false;g.ui.toast(this.bossPatternLabel(b.pattern),1.05);}
       else if(b.state==='telegraph'&&b.timer<=0){b.state='attack';b.timer=.82;b.attackDone=false;this.launchBossAttack();}
       else if(b.state==='attack'){
-        if(this.level===7){const pull=Math.sign((b.x+b.w/2)-(p.x+p.w/2))*420*dt;p.vx+=pull;}
-        if(!b.attackDone&&b.timer<.3){b.attackDone=true;if(this.level===5&&Math.abs(p.x-(b.x-250))<430&&p.y+p.h>FLOOR-155)g.damagePlayer(1,b.x,'MAREA DE VINAGRE');if(this.level===6&&Math.abs(p.x-(b.x+b.w/2))<360)g.damagePlayer(1,b.x,'SOBREPRESIÓN DOGMÁTICA');if(this.level===7&&Math.abs(p.x-(b.x+b.w/2))<410)g.damagePlayer(1,b.x,'VÓRTICE MUNICIPAL');if(this.level===8&&Math.abs(p.x-(b.x+b.w/2))<520&&!p.guarding)g.damagePlayer(1,b.x,'EXTRACCIÓN DEL AMANECER');}
+        if(b.pattern==='undertow'||b.pattern==='vortexPull'){const strength=b.pattern==='undertow'?290:480;p.vx+=Math.sign((b.x+b.w/2)-(p.x+p.w/2))*strength*dt;}
+        if(!b.attackDone&&b.timer<.3){b.attackDone=true;if(b.pattern==='pressureDrop'&&Math.abs(p.x-(b.x+b.w/2))<420&&p.y+p.h>FLOOR-145)g.damagePlayer(1,b.x,'SOBREPRESIÓN DOGMÁTICA');if(b.pattern==='prismPulse'&&!p.guarding){p.energy=Math.max(0,p.energy-34);if(Math.abs(p.x-(b.x+b.w/2))<540)g.damagePlayer(1,b.x,'PULSO DE EXTRACCIÓN');}}
         if(b.timer<=0){b.state='recover';b.timer=1.1;b.vulnerable=this.level<8||b.conduits>=3;}
       } else if(b.state==='recover'&&b.timer<=0){b.state='idle';b.timer=Math.max(.45,1.05-b.phase*.14);if(this.level===8&&b.conduits<3)b.vulnerable=false;}
     }
 
+    nextBossPattern() {
+      const patterns={5:['tidalSweep','harpoonVolley','undertow'],6:['bubblePrison','steamChoir','pressureDrop'],7:['vortexPull','sawLanes','magnetSlam'],8:['solarFan','extractionBeams','prismPulse']}[this.level];
+      const pattern=patterns[this.bossAttackIndex%patterns.length];this.bossAttackIndex++;return pattern;
+    }
+
+    bossPatternLabel(pattern) {
+      return {tidalSweep:'ALERTA · OLA RASANTE · SALTÁ',harpoonVolley:'ALERTA · ARPONES DIRIGIDOS',undertow:'ALERTA · CORRIENTE DE RETORNO',bubblePrison:'ALERTA · BURBUJAS CON GRAVEDAD',steamChoir:'ALERTA · CORO DE VAPOR · CAMBIÁ DE CARRIL',pressureDrop:'ALERTA · PRESIÓN CENTRAL · ALEJATE O SALTÁ',vortexPull:'ALERTA · VÓRTICE · CORRÉ HACIA AFUERA',sawLanes:'ALERTA · SIERRAS EN TRES ALTURAS',magnetSlam:'ALERTA · GOLPE MAGNÉTICO · MOVETE',solarFan:'ALERTA · ABANICO SOLAR',extractionBeams:'ALERTA · COLUMNAS DE EXTRACCIÓN',prismPulse:'ALERTA · PULSO PRISMA · CUBRITE'}[pattern]||'PATRÓN DESCONOCIDO';
+    }
+
     launchBossAttack() {
-      const g=this.game,b=this.boss,p=g.player,count=2+b.phase;for(let i=0;i<count;i++){const target=p.x+p.w/2+(i-(count-1)/2)*125,dx=target-(b.x+b.w/2),speed=360+b.phase*55;g.bullets.acquire({x:b.x+b.w/2,y:b.y+150,w:22,h:16,vx:clamp(dx,-speed,speed),vy:-130+i*55,life:3.2,owner:'enemy',damage:1,color:this.config.warm,kind:'frontier',parried:false});}
-      if(this.level===6||this.level===8){for(let i=0;i<2+b.phase;i++)this.bossHazards.push({x:clamp(p.x-250+i*220,this.config.world-2500,this.config.world-180),timer:.7+i*.12,life:2.1,active:false,hit:false,type:this.level===6?'steam':'beam'});}g.audio.sfx('bossRoar');g.addTrauma(.45);
+      const g=this.game,b=this.boss,p=g.player,originX=b.x+b.w/2,originY=b.y+150;
+      const shot=(kind,vx,vy,w=24,h=16,life=3)=>g.bullets.acquire({x:originX,y:originY,w,h,vx,vy,life,owner:'enemy',damage:1,color:this.config.warm,kind,parried:false});
+      if(b.pattern==='tidalSweep')this.bossHazards.push({x:b.x-30,timer:0,life:2.7,active:true,hit:false,type:'tideWave',vx:-650});
+      else if(b.pattern==='harpoonVolley'){for(let i=-1;i<=1;i++){const dx=p.x+p.w/2+i*135-originX;shot('lance',clamp(dx*1.7,-680,-380),-120+i*95,38,12,2.8);}}
+      else if(b.pattern==='undertow'){for(const y of [FLOOR-55,FLOOR-190])shot('acidWave',-430,y-(originY),58,24,3.2);}
+      else if(b.pattern==='bubblePrison'){for(let i=-2;i<=2;i++)shot('foam',-310-i*42,-240+Math.abs(i)*65,30,30,3.4);}
+      else if(b.pattern==='steamChoir'){for(let i=0;i<3+b.phase;i++)this.bossHazards.push({x:clamp(p.x-320+i*190,this.config.world-2600,this.config.world-120),timer:.55+i*.12,life:2,active:false,hit:false,type:'steam'});}
+      else if(b.pattern==='pressureDrop'){this.bossHazards.push({x:b.x-260,timer:.48,life:1.5,active:false,hit:false,type:'pressure'});}
+      else if(b.pattern==='vortexPull'){for(const y of [FLOOR-55,FLOOR-185])shot('disc',-360,y-originY,30,30,2.8);}
+      else if(b.pattern==='sawLanes'){for(const y of [FLOOR-35,FLOOR-145,FLOOR-265])shot('disc',-560-b.phase*45,y-originY,34,34,2.8);}
+      else if(b.pattern==='magnetSlam'){for(let i=-1;i<=1;i++)this.bossHazards.push({x:clamp(p.x+i*210,this.config.world-2600,this.config.world-120),timer:.52+Math.abs(i)*.12,life:1.8,active:false,hit:false,type:'magnet'});}
+      else if(b.pattern==='solarFan'){for(let i=-3;i<=3;i++){const angle=Math.PI+i*.16;shot('sun',Math.cos(angle)*(500+b.phase*55),Math.sin(angle)*(500+b.phase*55),26,20,2.8);}}
+      else if(b.pattern==='extractionBeams'){for(let i=0;i<3+b.phase;i++)this.bossHazards.push({x:clamp(p.x-300+i*180,this.config.world-2700,this.config.world-100),timer:.58+i*.1,life:2,active:false,hit:false,type:'beam'});}
+      else if(b.pattern==='prismPulse'){for(let i=-2;i<=2;i++){const angle=Math.PI+i*.12;shot('sun',Math.cos(angle)*430,Math.sin(angle)*430,28,20,2.7);}}
+      g.audio.sfx('bossRoar');g.addTrauma(.45);
     }
 
     activateConduit(conduit) {
@@ -280,7 +333,8 @@
     }
 
     updateBossHazards(dt) {
-      const g=this.game,p=g.player;for(const h of this.bossHazards){h.timer-=dt;h.life-=dt;if(!h.active&&h.timer<=0){h.active=true;g.particles.burst(h.x,FLOOR,this.config.warm,14,220,'star');}if(h.active&&!h.hit&&Math.abs(p.x+p.w/2-h.x)<58&&p.y+p.h>FLOOR-145){h.hit=true;g.damagePlayer(1,h.x,h.type==='steam'?'DESCARGA DE PRESIÓN':'RAYO DE EXTRACCIÓN');}}this.bossHazards=this.bossHazards.filter(h=>h.life>0);
+      const g=this.game,p=g.player;for(const h of this.bossHazards){h.timer-=dt;h.life-=dt;if(!h.active&&h.timer<=0){h.active=true;g.particles.burst(h.x,FLOOR,this.config.warm,14,220,'star');}if(h.active&&h.vx)h.x+=h.vx*dt;if(!h.active||h.hit)continue;const near=Math.abs(p.x+p.w/2-h.x);let hit=false,label='PELIGRO';if(h.type==='tideWave'){hit=near<82&&p.y+p.h>FLOOR-135;label='OLA DE VINAGRE';}else if(h.type==='steam'){hit=near<58&&p.y+p.h>FLOOR-170;label='DESCARGA DE PRESIÓN';}else if(h.type==='beam'){hit=near<54;label='RAYO DE EXTRACCIÓN';}else if(h.type==='magnet'){hit=near<74&&p.y+p.h>FLOOR-150;label='GOLPE MAGNÉTICO';}else if(h.type==='pressure'){hit=Math.abs(p.x-(this.boss.x-260))<430&&p.y+p.h>FLOOR-145;label='ONDA DE SOBREPRESIÓN';}if(hit){h.hit=true;g.damagePlayer(1,h.x,label);}}
+      this.bossHazards=this.bossHazards.filter(h=>h.life>0&&h.x>-160);
     }
 
     activateSpecial() {
@@ -360,9 +414,9 @@
 
     drawEnemies(ctx) {for(const e of this.enemies){if(e.defeated)continue;const x=e.x-this.game.camera.x;if(x<-180||x>W+180)continue;const frame=e.atlasFrame,b=ENEMY_BOUNDS[frame],pulse=e.state==='telegraph'?1.08+Math.sin(this.time*18)*.04:1,rotation=e.state==='charge'?-.08*(e.dir||1):Math.sin(this.time*3+e.originX)*.01;ZT.draw.shadow(ctx,x+e.w/2,e.y+e.h+5,58,e.type==='frontierAir'?.1:.3);ZT.draw.atlasFrame(ctx,this.art.enemies,{cols:4,rows:2,frame,bounds:ENEMY_BOUNDS,x:x+e.w/2,bottom:e.y+e.h+6,width:b.w*(e.type==='frontierAir'?.43:.46)*pulse,flip:e.dir||1,rotation,filter:e.hurt>0?'brightness(1.7) saturate(.55)':e.state==='telegraph'?`brightness(1.25) drop-shadow(0 0 18px ${this.config.warm})`:'drop-shadow(0 7px 5px rgba(2,3,7,.7))'});if(e.state==='telegraph'){ctx.save();ctx.strokeStyle=this.config.warm;ctx.lineWidth=4;ctx.beginPath();ctx.arc(x+e.w/2,e.y+e.h/2,54+Math.sin(this.time*18)*8,0,Math.PI*2);ctx.stroke();ctx.restore();}}}
 
-    drawBoss(ctx) {const b=this.boss,col=this.level-5,frame=(b.state==='attack'||b.state==='telegraph'||b.state==='defeated')?col+4:col,bound=BOSS_BOUNDS[frame],x=b.x-this.game.camera.x+b.w/2;if(x<-400||x>W+400)return;ZT.draw.shadow(ctx,x,FLOOR+5,170,.42);ZT.draw.atlasFrame(ctx,this.art.bosses,{cols:4,rows:2,frame,bounds:BOSS_BOUNDS,x,bottom:FLOOR+8,width:bound.w*(this.level===8?1.08:.98),flip:-1,filter:b.hurt>0?'brightness(1.7) saturate(.55)':b.vulnerable?'brightness(1.08) drop-shadow(0 0 18px rgba(88,239,255,.6))':'brightness(.92) drop-shadow(0 10px 8px rgba(2,3,7,.8))'});if(b.state==='telegraph'){ctx.save();ctx.strokeStyle=this.config.warm;ctx.lineWidth=7;ctx.setLineDash([22,14]);ctx.beginPath();ctx.ellipse(this.game.player.x-this.game.camera.x+25,FLOOR,170+b.phase*35,28,0,0,Math.PI*2);ctx.stroke();ctx.restore();}}
+    drawBoss(ctx) {const b=this.boss,col=this.level-5,frame=(b.state==='attack'||b.state==='telegraph'||b.state==='defeated')?col+4:col,bound=BOSS_BOUNDS[frame],x=b.x-this.game.camera.x+b.w/2;if(x<-400||x>W+400)return;ZT.draw.shadow(ctx,x,FLOOR+5,170,.42);ZT.draw.atlasFrame(ctx,this.art.bosses,{cols:4,rows:2,frame,bounds:BOSS_BOUNDS,x,bottom:FLOOR+8,width:bound.w*(this.level===8?1.08:.98),flip:-1,filter:b.hurt>0?'brightness(1.7) saturate(.55)':b.vulnerable?'brightness(1.08) drop-shadow(0 0 18px rgba(88,239,255,.6))':'brightness(.92) drop-shadow(0 10px 8px rgba(2,3,7,.8))'});if(b.state==='telegraph'){const px=this.game.player.x-this.game.camera.x+25;ctx.save();ctx.strokeStyle=this.config.warm;ctx.lineWidth=6;ctx.setLineDash([18,12]);if(b.pattern==='sawLanes'||b.pattern==='solarFan'){for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(x,FLOOR-145);ctx.lineTo(px-360,FLOOR-145+i*115);ctx.stroke();}}else if(b.pattern==='tideWave'||b.pattern==='pressureDrop'||b.pattern==='magnetSlam'){ctx.beginPath();ctx.ellipse(px,FLOOR,180+b.phase*32,28,0,0,Math.PI*2);ctx.stroke();}else{ctx.beginPath();ctx.arc(px,FLOOR-80,70+b.phase*18,0,Math.PI*2);ctx.stroke();}ctx.setLineDash([]);ctx.restore();}}
 
-    drawBossHazards(ctx) {for(const h of this.bossHazards){const x=h.x-this.game.camera.x;if(x<-80||x>W+80)continue;ctx.save();ctx.strokeStyle=this.config.warm;ctx.fillStyle=`${this.config.warm}33`;ctx.lineWidth=4;ctx.setLineDash([10,8]);ctx.beginPath();ctx.ellipse(x,FLOOR-4,60,18,0,0,Math.PI*2);ctx.fill();ctx.stroke();if(h.active){ctx.setLineDash([]);ctx.shadowColor=this.config.warm;ctx.shadowBlur=20;ctx.beginPath();ctx.moveTo(x,FLOOR);ctx.lineTo(x+(h.type==='beam'?25:0),120);ctx.stroke();}ctx.restore();}}
+    drawBossHazards(ctx) {for(const h of this.bossHazards){const x=h.x-this.game.camera.x;if(x<-180||x>W+180)continue;ctx.save();ctx.strokeStyle=this.config.warm;ctx.fillStyle=`${this.config.warm}33`;ctx.lineWidth=4;if(h.type==='tideWave'&&h.active){ctx.shadowColor='#58efff';ctx.shadowBlur=22;ctx.fillStyle='rgba(64,222,255,.56)';ctx.beginPath();ctx.moveTo(x-78,FLOOR);ctx.quadraticCurveTo(x-42,FLOOR-128,x,FLOOR-42);ctx.quadraticCurveTo(x+44,FLOOR-112,x+82,FLOOR);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();continue;}ctx.setLineDash([10,8]);ctx.beginPath();ctx.ellipse(x,FLOOR-4,h.type==='pressure'?150:60,h.type==='pressure'?28:18,0,0,Math.PI*2);ctx.fill();ctx.stroke();if(h.active){ctx.setLineDash([]);ctx.shadowColor=this.config.warm;ctx.shadowBlur=20;if(h.type==='magnet'){for(let ring=0;ring<3;ring++){ctx.beginPath();ctx.arc(x,FLOOR-35,28+ring*18,Math.PI,Math.PI*2);ctx.stroke();}}else{ctx.beginPath();ctx.moveTo(x,FLOOR);ctx.lineTo(x+(h.type==='beam'?25:0),h.type==='pressure'?FLOOR-210:120);ctx.stroke();}}ctx.restore();}}
 
     drawRita(ctx) {if(!this.rita.active||(this.level===8&&this.game.player.interactionKind==='celebrate'&&this.game.player.interactingTimer>0))return;this.game.drawGeneratedRita(ctx,this.rita);}
 
@@ -385,7 +439,7 @@
       ctx.restore();
     }
 
-    getState() {const g=this.game;return{level:this.level,state:g.state,sector:this.sector,name:this.config.sectors[this.sector][0],player:{x:Math.round(g.player.x),y:Math.round(g.player.y),health:g.player.health,weaponTier:g.weaponTier+1},mechanisms:this.mechanisms.map(m=>m.solved),ride:{active:this.rideActive,complete:this.rideComplete},core:{carried:this.coreCarried,delivered:this.coreDelivered},rita:{state:this.rita.state,x:Math.round(this.rita.x)},boss:{active:this.boss.active,state:this.boss.state,hp:Math.round(this.boss.hp),phase:this.boss.phase,conduits:this.boss.conduits},backgroundMode:'seamless-mirrored-world-strip',worldWidth:this.config.world};}
+    getState() {const g=this.game;return{level:this.level,state:g.state,sector:this.sector,name:this.config.sectors[this.sector][0],challenge:{name:this.config.challenge,meter:Math.round(this.pressure),relay:this.relayCount,conveyor:this.conveyorDir},player:{x:Math.round(g.player.x),y:Math.round(g.player.y),health:g.player.health,weaponTier:g.weaponTier+1},pickups:{upgrades:this.pickups.filter(item=>item.reward==='upgrade').length,lives:this.pickups.filter(item=>item.reward==='life').length},mechanisms:this.mechanisms.map(m=>m.solved),ride:{active:this.rideActive,complete:this.rideComplete},core:{carried:this.coreCarried,delivered:this.coreDelivered},rita:{state:this.rita.state,x:Math.round(this.rita.x)},boss:{active:this.boss.active,state:this.boss.state,pattern:this.boss.pattern,hp:Math.round(this.boss.hp),phase:this.boss.phase,conduits:this.boss.conduits},backgroundMode:'seamless-mirrored-world-strip',worldWidth:this.config.world};}
     debugSkip(sector=0){const index=clamp(Number(sector)||0,0,4);for(let i=0;i<index;i++)this.mechanisms[i].solved=true;this.game.player.x=this.sectorXs[index]+180;this.game.player.y=FLOOR-this.game.player.h;this.game.camera.x=clamp(this.game.player.x-320,0,this.config.world-W);this.showSector(index,true);return this.getState();}
     debugBoss(state='idle'){this.mechanisms.forEach(m=>m.solved=true);this.bossTriggered=true;this.boss.active=true;this.boss.state=state;this.boss.timer=.8;this.game.player.x=this.config.world-2250;this.game.player.y=FLOOR-this.game.player.h;this.game.camera.x=this.config.world-W;this.game.state=`level${this.level}`;this.game.ui.showGameplay(true);return this.getState();}
   }
