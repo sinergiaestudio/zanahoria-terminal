@@ -1,26 +1,76 @@
-# ZANAHORIA TERMINAL: AMOR EN ESCABECHE
+<div align="center">
 
-Jugá online: **https://sinergiaestudio.github.io/ZT-AE/**
+<img src="assets/images/ui/title-overhaul-v2.webp" alt="Zana y Rita corriendo por la ciudad nocturna de Zanahoria Terminal" width="100%">
 
-> **Proyecto padre e hijo.** Este juego fue creado por **Ariel Marcelo Gómez junto a su hijo Yaco Gómez** para enseñarle, de manera práctica, cómo se imagina, diseña, programa, prueba y publica un videojuego.
+# ZT-AE
 
-El repositorio queda publicado para que cualquier persona pueda jugarlo, estudiarlo, aprender de su código y crear sus propias variantes conforme a la licencia MIT.
+### Zanahoria Terminal · Amor en Escabeche
 
-> **“El amor es rojo. La ciudad también.”**
+**Un videojuego de acción y plataformas creado en familia.**<br>
+Ocho niveles, una ciudad vegetal en peligro y una zanahoria que decidió escapar.
 
-Videojuego 2D completo para navegador protagonizado por Zana y Rita. La campaña incluye ocho niveles extensos: la fuga nocturna hasta Don Bigotes, el Expreso Fermentado, el Jardín que Recuerda, Canal Cero, Puerto Salmuera, Torre Fermento, Distrito Licuadora y el Núcleo de la Mañana. Cada capítulo tiene arma, enemigos, interacción central y jefe propios.
+[**JUGAR ONLINE**](https://sinergiaestudio.github.io/ZT-AE/) · [Ver la campaña](#la-campaña) · [Aprender con el proyecto](#un-juego-para-aprender-haciendo)
 
-El proyecto es estático, no usa backend, paquetes, claves, servicios pagos ni recursos remotos. Combina fondos y personajes ilustrados originales con efectos, colisiones y animación en Canvas; cuatro canciones MP3 acompañan la campaña y Web Audio API conserva efectos y música procedural de respaldo.
+![HTML5 Canvas](https://img.shields.io/badge/HTML5-Canvas-ff6b35?style=flat-square)
+![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-f7df1e?style=flat-square&logo=javascript&logoColor=111)
+![Mobile](https://img.shields.io/badge/Móvil-Listo-22d3ee?style=flat-square)
+![PWA](https://img.shields.io/badge/PWA-Instalable-a3e635?style=flat-square)
+![License](https://img.shields.io/badge/Licencia-MIT-f472b6?style=flat-square)
 
-## Ejecutar
+</div>
 
-La opción más directa:
+> [!IMPORTANT]
+> **Idea original y mérito especial: Yaco Gómez.** ZT-AE nació de su imaginación y de sus ganas de aprender cómo se crea un videojuego. Ariel Marcelo Gómez lo acompañó en el proceso de transformar esa idea en personajes, historia, código, pruebas y una publicación abierta para todos.
 
-1. Abrí la carpeta del juego.
-2. Hacé doble clic en `index.html`.
-3. Presioná `T`, `Enter` o el botón **Presioná Start**.
+## Una fuga con ocho destinos
 
-También se puede servir desde cualquier servidor estático. Por ejemplo:
+Zana descubre que la verdulería es apenas la primera pieza de una maquinaria que quiere convertir la ciudad en un desayuno perfecto. Junto a Rita deberá escapar, descubrir quién mueve los hilos y atravesar mercados, trenes, jardines mecánicos, estudios de televisión y fábricas imposibles.
+
+ZT-AE combina combate arcade, plataformas, exploración, acertijos físicos, acciones cooperativas y jefes de varias fases. Está inspirado por la energía de los grandes juegos de acción 2D, pero construye un universo propio: vegetales rebeldes, maquinaria oxidada y una metrópolis de neón bajo la lluvia.
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/images/background-street.png" alt="Mercado nocturno y ciudad de neón"></td>
+    <td width="50%"><img src="assets/images/level3-garden-v2.webp" alt="Jardín mecánico del tercer nivel"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>La ciudad bajo la lluvia</strong><br><sub>Mercados, tejados, callejones y rutas alternativas.</sub></td>
+    <td align="center"><strong>El Jardín que Recuerda</strong><br><sub>Agua, poleas, ecos y plataformas cultivables.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/images/level4-billboard-skyway-v1.webp" alt="Canal Cero sobre la ciudad"></td>
+    <td width="50%"><img src="assets/images/level8-nucleo-manana-v1.webp" alt="Núcleo de la Mañana al amanecer"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Canal Cero</strong><br><sub>Televisión en vivo, montaje y sabotaje de señal.</sub></td>
+    <td align="center"><strong>La gran final</strong><br><sub>El Núcleo de la Mañana y el destino de la ciudad.</sub></td>
+  </tr>
+</table>
+
+## Qué ofrece el juego
+
+| Campaña | Combate | Formas de jugar |
+|---|---|---|
+| 8 niveles conectados por un mapa animado | 7 grados de armamento con propiedades diferentes | Teclado, gamepad y controles táctiles |
+| Escenarios ilustrados y desplazamiento 1:1 | Disparo direccional, defensa, súper e interacción | Stick móvil configurable y multipulsación |
+| Enemigos, mecanismos y jefe propios por misión | Mejoras progresivas y pérdida máxima de 2 rangos | PWA instalable y modo horizontal |
+| Rutas, alturas, secretos y acertijos físicos | Rita coopera, combate, cura y resuelve tareas | Dificultad Normal/Fácil y movimiento reducido |
+
+Además incluye tres vidas iniciales, vidas ocultas, curación, checkpoints, combos, coleccionables, introducción opcional, música original por capítulo, pausa, selector clandestino de niveles y final completo.
+
+## Jugar ahora
+
+La versión pública funciona directamente en el navegador:
+
+### [▶ Abrir Zanahoria Terminal](https://sinergiaestudio.github.io/ZT-AE/)
+
+Para jugar localmente no hace falta instalar dependencias:
+
+1. Descargá o cloná el repositorio.
+2. Abrí `index.html` con el navegador.
+3. Presioná `T`, `Enter` o **Start**.
+
+También podés levantar un servidor estático:
 
 ```powershell
 npx.cmd --yes http-server -p 4177 -c-1
@@ -30,179 +80,133 @@ Luego abrí `http://127.0.0.1:4177/`.
 
 ## Controles
 
-| Acción | Teclado | Gamepad | Táctil |
+| Acción | Teclado | Gamepad | Teléfono |
 |---|---|---|---|
-| Movimiento / puntería | `←` `↑` `→` `↓` | Stick / cruceta | Stick analógico |
-| Salto | `↑` | Arriba | Stick hacia arriba |
-| Salto diagonal | `↑` + `←` / `→` | Stick diagonal | Stick diagonal |
-| Súper de misión | `A` | Botón principal | Botón A |
-| Disparo direccional | Flecha + `S` | Dirección + botón secundario | Stick + botón B |
-| Acción contextual | `D` | Botón 3 / hombro | Botón C |
-| Nivel 1: cubrir / parry | `D` | Botón 3 / hombro | Botón C |
-| Nivel 2: invertir polaridad | `↓` + `D` | Abajo + acción | Abajo + C |
-| Nivel 3: grabar/desplegar Eco | `D` | Botón 3 / hombro | Botón C |
-| Nivel 4: capturar / parry de señal | `D` | Botón 3 / hombro | Botón C |
-| Agarrar / soltar / palancas | `W` | Botón superior | Botón W |
+| Movimiento y puntería | Flechas | Stick o cruceta | Stick analógico |
+| Salto y salto diagonal | `↑` / `↑` + `←` `→` | Dirección superior | Stick superior/diagonal |
+| Súper de misión | `A` | Botón principal | A |
+| Disparo direccional | Dirección + `S` | Dirección + botón secundario | Stick + B |
+| Acción contextual / defensa | `D` | Botón 3 u hombro | C |
+| Agarrar, soltar y operar | `W` | Botón superior | W |
 | Start / pausa | `T` / `Escape` | Start / Select | Start |
 
-El salto tiene altura variable, coyote time y memoria de pulsación. El stick y el teclado registran ocho direcciones reales para saltar y disparar en diagonal. El parry se activa pulsando defensa justo antes del impacto. Cada misión conserva un súper propio: **Tormenta Pelapapas**, **Pulso Sobrecargado**, **Floración Cronal** y **Corte del Director**. La barra SÚPER se carga derrotando enemigos y reuniendo cultivos; los nutrientes visibles recuperan hasta dos puntos de salud.
+El salto tiene altura variable, coyote time y memoria de pulsación. El teclado y el stick reconocen ocho direcciones reales para saltar y disparar en diagonal.
 
-El arsenal ya no cambia al azar. Cada núcleo descubierto lo mejora en una secuencia fija de siete grados: **tiro preciso → ráfaga doble → escopeta triple → cohete explosivo → llama corta con quemadura → rayo perforante → onda suprema multicolor**. Cada grado cambia de forma comprobable la cantidad de proyectiles, cadencia, daño, alcance y propiedad especial, además de la pose de Zana; Rita sincroniza su equipo con el mismo grado. Un impacto baja como máximo **dos rangos** y una reaparición conserva el rango restante. Desde el Nivel 4 hay seis mejoras localizables por misión, de modo que el Poder VII se puede alcanzar jugando y explorando.
+## La campaña
 
-El Nivel 1 se despliega sobre **16.835 píxeles de mundo**, con cinco zonas, seis combates de distrito, oleadas tardías de tres fases, rutas a distintas alturas, plataformas, peligros visibles y una arena final más exigente. El piso usa una franja ilustrada continua de metal, piedra mojada, desagües y tuberías que acompaña el desplazamiento del nivel.
+<img src="assets/images/ui/campaign-path-v3.webp" alt="Mapa completo con la progresión de los ocho niveles" width="100%">
 
-Los cambios de sector del Nivel 1 permanecen dentro de la acción mediante un indicador breve; ya no interrumpen la misión con pantallas completas. Al presionar Start se abre primero el **mapa animado de campaña**: anticipa los ocho destinos, comienza por La Verdulería, bifurca entre Expreso y Jardín y después continúa hacia Canal Cero y la cadena que alimenta el Extractor Cero.
+| Nivel | Destino | Idea central | Jefe |
+|---:|---|---|---|
+| 01 | **La Verdulería** | Fuga, combate urbano y rutas a distintas alturas | Don Bigotes |
+| 02 | **Expreso Fermentado** | Polaridad, carga magnética y vigilancia | La Interventora pH |
+| 03 | **Jardín que Recuerda** | Ecos temporales, cultivo, agua y poleas | Madre Micelia |
+| 04 | **Canal Cero** | Captura, montaje y sabotaje televisivo | Doña Blenda |
+| 05 | **Puerto Salmuera** | Mareas, válvulas y navegación | Almirante Vinagre |
+| 06 | **Torre Fermento** | Presión, vapor y conducción de burbujas | Abad Burbuja |
+| 07 | **Distrito Licuadora** | Cintas reversibles, cargas y vórtices | Ingeniero Centrífugo |
+| 08 | **Núcleo de la Mañana** | Relevos, rescates y asalto final | Rey Détox · Extractor Cero |
 
-La partida comienza con **3 vidas**. Los cajones y objetos ocultos pueden revelar salud, potencia o una vida adicional. Desde el menú, la secuencia `A A A · B B B · C C C · Start` desbloquea el archivo clandestino, el selector directo de niveles y el cheat opcional de vidas infinitas. La portada también ofrece una introducción ilustrada, opcional y saltable, de unos 26 segundos.
+Cada capítulo introduce su propio lenguaje de juego. No se limita a cambiar el fondo: modifica el recorrido, el uso del escenario, las propiedades del arma, el comportamiento de Rita y la forma de derrotar al jefe.
 
-## Recorrido
+<details>
+<summary><strong>Ver los sistemas particulares de cada nivel</strong></summary>
 
-1. **La verdulería:** introducción y tutorial integrado, cucarachas mensajeras y licuadora industrial.
-2. **La vereda:** primer panorama de la ciudad, palomas extorsionadoras y plataformas urbanas.
-3. **Mercado nocturno:** rutas alta y baja, impulsores, ratas chatarreras, objetos destruibles, plataformas móviles y checkpoint.
-4. **Callejón de contenedores:** rutas de calle y tejados, perros dron, lluvia, vapor y persecución.
-5. **Don Bigotes y Rita:** jefe de 170 puntos y tres fases con ocho poses ilustradas, zarpazo, salto, carga, lanzamiento, golpe sísmico, lluvia de expedientes, ondas de piso, ventanas de núcleo vulnerable y Rita desviando, atacando y enlazando el núcleo.
+- **La Verdulería:** 16.835 píxeles de mundo, cinco zonas, seis combates de distrito, plataformas, rutas altas y bajas y un Don Bigotes de tres fases.
+- **Expreso Fermentado:** pulso Norte/Sur, carga física, señales de tren, aduana secuencial e infiltración bajo escáneres.
+- **Jardín que Recuerda:** Eco Germinal, plataformas cultivables, corrientes de agua, válvulas, sogas, poleas y persecución de cosechadora.
+- **Canal Cero:** audiencia dinámica, mesas de dirección, ascensor de formatos, cartel móvil, cámaras y captura de ataques.
+- **Puerto Salmuera:** marea cíclica, refugios altos, válvulas que invierten el agua y un esquife controlable.
+- **Torre Fermento:** presión acumulativa, vapor por carriles y una burbuja conducible en ocho direcciones.
+- **Distrito Licuadora:** cintas transportadoras reversibles, traslado de motores y combate contra corrientes centrífugas.
+- **Núcleo de la Mañana:** acciones alternadas entre Zana y Rita, liberación de prisioneros y tres prismas antes del enfrentamiento final.
 
-## Nivel 2 · El Expreso Fermentado
+</details>
 
-El segundo nivel tiene **15.015 píxeles propios**, fondos, utilería, arma, cuatro familias enemigas y jefe exclusivos. No reutiliza la estructura de combate del primero.
+## Arsenal progresivo
 
-1. **Estación Cero:** acertijo físico; el pulso magnético atrae o repele carga para abrir la salida.
-2. **El Expreso Fermentado:** carrera sobre un tren elevado; las señales obligan a alternar agacharse y saltar.
-3. **Aduana de Sabores:** circuito de disparos de polaridad en secuencia `N → S → N`; el relé activo tiene halo, cada estación indica la polaridad y Rita evita que un error bloquee la campaña.
-4. **Vivero de Vigilancia:** infiltración bajo escáneres con telegráfica amarilla y barrido verde; la cobertura evita la alarma y Rita sabotea cámaras cuando la vigilancia sube.
-5. **La Interventora pH:** jefe de polaridad variable; los disparos opuestos rompen el escudo y abren el núcleo para el ataque coordinado de Rita.
+Las armas no cambian al azar. Cada núcleo aumenta un rango y transforma de manera visible y jugable la potencia de Zana y Rita:
 
-Los enemigos nuevos son Mosquito Fiscal, Enlatador-9, Moho Prófugo y Anguila Conductora. Rita acompaña toda la misión con física de suelo, respiración, carrera, salto, ataque, curación de emergencia, parry, sabotaje, enlace magnético y victoria. El módulo de misión **Electroimán de Salmuera** agrega polaridad a todos los grados del arsenal; `D` emite el pulso contextual, `↓+D` alterna Norte/Sur y `W` arrastra cargas, puentea el relé activo o desconecta cámaras cercanas. Estación, tren, aduana, invernadero y motor están unidos por cuatro ilustraciones puente: cada panel ocupa coordenadas reales del mundo y se desplaza exactamente con la cámara, sin paneo lento interno ni cambios súbitos.
+1. Tiro preciso.
+2. Ráfaga doble.
+3. Escopeta triple.
+4. Cohete explosivo.
+5. Llama con quemadura.
+6. Rayo perforante.
+7. Onda suprema multicolor.
 
-## Nivel 3 · El Jardín que Recuerda
+Cada rango cambia cantidad de proyectiles, cadencia, daño, alcance, efecto especial y pose del personaje. Recibir daño reduce como máximo dos rangos, lo que permite alcanzar y conservar las armas superiores durante una partida normal.
 
-El tercer nivel es el más grande: **19.800 píxeles**, seis sectores, fondos, arma, artefactos, cuatro familias enemigas, persecución animada y jefe exclusivos.
+## Un juego para aprender haciendo
 
-1. **Archivo de Semillas:** el Eco Germinal graba 2,4 segundos de movimiento, repite la ruta y sostiene una placa mientras Zana ocupa otra; si se mantiene una placa, Rita puede ocupar la segunda como solución cooperativa alternativa.
-2. **Jardines Invertidos:** los disparos del Cronorregador hacen crecer plataformas; tres sistemas de polea ofrecen una ruta física alternativa. `W` agarra o suelta la soga y mueve palancas, mientras el stick bombea el balanceo y regula su longitud.
-3. **Canal de Riego Vertical:** corrientes con fuerza y dirección propias cambian el salto; tres válvulas controlan la salida.
-4. **Bosque de Antenas:** las Semillas Mímicas prefieren copiar y perseguir al Eco, lo que permite distraerlas.
-5. **La Cosecha Automática:** una cosechadora botánico-industrial animada persigue a Zana; regar brotes crea atajos en marcha y empuja la máquina hacia atrás.
-6. **Madre Micelia:** no tiene escudo convencional. Hay que irrigar tres corazones raíz; Rita corta la red durante una ventana breve y recién entonces el núcleo recibe daño.
+Este repositorio también es la bitácora de un proceso compartido entre padre e hijo: pasar de una idea imaginada por Yaco a un juego que se puede abrir, jugar, probar, corregir y publicar.
 
-Los enemigos son Caracol Archivista, Avispa Podadora, Sapo Sifón y Semilla Mímica. El módulo **Cronorregador de Fase** permite que todos los grados del arsenal modifiquen el escenario además de dañar. Rita combate, cura, se desplaza con gravedad y apoyos reales, resuelve enlaces, cultiva un puente de seguridad si detecta un atasco y corta la red micelial. Las placas, plantas y corrientes ahora tienen símbolos, verbos y anticipaciones visuales; ningún acertijo depende sólo de un color o de una frase críptica. Los tres abismos iniciales poseen apoyos permanentes y una ruta de poleas/sogas alternativa. Archivo, jardines, canal, antenas, cosecha y núcleo están unidos por cinco ilustraciones puente dibujadas para el recorrido 1:1.
+**Yaco Gómez aporta la idea original, la curiosidad y el impulso creativo que dieron origen a Zana y su mundo.** El objetivo del proyecto es que pueda aprender viendo cómo cada decisión —un personaje, una regla, una animación o un error— termina convertida en una experiencia real.
 
-## Nivel 4 · Canal Cero: La Verdad en Oferta
+El código queda disponible públicamente para que otras familias, estudiantes y personas curiosas puedan jugarlo, estudiarlo y usarlo como punto de partida para sus propios experimentos.
 
-El cuarto nivel es el más grande: **22.800 píxeles**, siete actos, siete panoramas conectados 1:1, arte de personajes exclusivo y un piso continuo sin saltos de fe ni barras genéricas. Retoma literalmente la orden de “detox de la mañana” de la historia original: Canal Cero la convirtió en un formato televisivo y Zana entra a recuperar el montaje.
+## Tecnología y arquitectura
 
-1. **Depósito de Identidades:** Zana roba la Editora Prisma y abre decorados mediante mesas de dirección físicas.
-2. **Hogar Modelo en Llamas:** cocina, luces y escenografía cambian con `W`; el sistema de audiencia premia alternar disparo, captura, dirección y cooperación.
-3. **Paseo de Patrocinadores:** sabotaje de emisiones con una salida doble, por consolas o por reputación de audiencia.
-4. **Ascensor de Audiencia:** tres tandas verticales con formatos cambiantes; Rita corta una de ellas y evita bloqueos.
-5. **Cartel Vivo:** persecución sobre una pantalla móvil; el escenario avanza, hay blancos de enfoque y compuertas legibles para saltar o agacharse.
-6. **Control Maestro:** tres señales deben liberarse; Rita toma consolas, corta cables, pelea y cura.
-7. **Canal Cero en Vivo:** Doña Blenda alterna Cocina, Clima y Concurso. Hay que capturar sus ataques con `D`, activar tres cámaras con `W` y exponer su núcleo en vez de vaciar una barra sin lectura.
+- HTML5 Canvas a 1280 × 720 con escalado responsivo 16:9.
+- JavaScript y CSS sin frameworks, backend, claves ni servicios pagos.
+- Ejecución directa por `file://` y publicación estática en GitHub Pages.
+- Bucle fijo a 60 Hz, colisiones, cámara anticipada y pools de proyectiles.
+- Carga diferida de arte y música para no descargar toda la campaña al inicio.
+- Web Audio API como respaldo para efectos y música procedural.
+- Service Worker, manifiesto PWA y caché progresiva.
+- Hooks deterministas de QA: `window.render_game_to_text()` y `window.advanceTime(ms)`.
 
-Los enemigos son Camarógrafo Cíclope, Aplausómetro, Censor Tijera e Influencer Nabo. La **Editora Prisma** agrega captura y montaje al arsenal progresivo; `D` abre un visor de captura, `W` opera focos, palancas, consolas y cámaras, y `A` ejecuta **Corte del Director**. Los rollos premium y el catering clandestino conceden salud, potencia, vidas y carga de súper. Rita actúa como codirectora: sabotea, resuelve tareas paralelas, escala su ataque con Zana, rescata y toma el control si detecta demora. Para evitar tramos muertos, el “sprint de dirección” acelera automáticamente los espacios ya despejados y el ascensor condensa sus tres formatos en 11,4 segundos. Entre niveles, el expediente de campaña muestra los cuatro jefes y la pista que conduce desde la memoria recuperada hasta Canal Cero.
-
-## Niveles 5–8 · La cadena de la mañana
-
-- **Nivel 5 — Puerto Salmuera (15.200 px):** una marea cíclica convierte la ruta alta en refugio, las válvulas invierten el pulso del agua, el esquife se controla en marcha y el Almirante Vinagre alterna ola rasante, arpones dirigidos y corriente de retorno.
-- **Nivel 6 — Torre Fermento (15.600 px):** la presión sube de verdad, las válvulas la descargan, el vapor obliga a cambiar de altura, la burbuja se conduce en ocho direcciones y el Abad Burbuja encierra, levanta columnas y comprime el centro de la arena.
-- **Nivel 7 — Distrito Licuadora (16.200 px):** cintas reversibles, transporte físico de un motor pesado y bifurcaciones contra corriente. El Ingeniero Centrífugo usa tirón de vórtice, sierras en tres carriles y golpes magnéticos localizados.
-- **Nivel 8 — Núcleo de la Mañana (17.000 px):** Zana y Rita resuelven relevos alternados, liberan prisiones y abren tres prismas en la arena. El Rey Détox — Extractor Cero combina abanico solar, columnas de extracción y un pulso que exige cobertura.
-
-Los cuatro niveles usan panoramas propios anclados al mundo y desplazados 1:1 con la cámara, pisos arquitectónicos diferenciados y doce recompensas: seis ascensos de arsenal, dos vidas y cuatro nutrientes. Sus enemigos disparan salmuera, burbujas con gravedad, discos centrífugos o soles triples según la misión. Cada jefe posee tres patrones exclusivos, anticipaciones visuales y una ventana de contraataque; ya no comparten la misma lluvia de proyectiles. El cierre final reúne a Zana y Rita en una acción conjunta y abre las cápsulas sobre la ciudad.
-
-La campaña incluye coleccionables propios por nivel, puntuación, combo, tres vidas, vidas adicionales descubribles, dificultades Normal/Fácil, pausa, reinicio de checkpoint, Game Over, mapa de rutas, selector clandestino y pantallas de avance y victoria.
-
-## Banda sonora
-
-- **Intro — Zanahoria Terminal:** portada y menú principal.
-- **Zana en la verdulería:** Nivel 1 completo.
-- **Zana en Mercado Lluvia:** Nivel 2 completo.
-- **Callejón de Contenedores:** Nivel 3 completo.
-- **Canal Cero y cadena final:** los niveles 4–8 combinan variaciones por misión, capas procedurales de combate y los cuatro temas suministrados, sin cortar la música durante los cambios de sector.
-
-Los cuatro originales fueron normalizados y optimizados a MP3 estéreo de 112 kbps. El paquete pasó de 22,79 MB a 13,65 MB sin recortar las canciones. La intro se solicita al activar el audio; cada tema de nivel se descarga recién al entrar a su misión, se reproduce en bucle y utiliza un fundido de 1,15 segundos al cambiar. Si el navegador rechaza o no puede decodificar un archivo, el sintetizador procedural continúa automáticamente.
-
-## Accesibilidad
-
-- Textos de alto contraste y estado expresado con texto además de color.
-- Navegación de menús con teclado y focos visibles.
-- Opción para reducir movimiento de cámara.
-- Opción para desactivar vibración de pantalla.
-- Volumen general, música y efectos configurables por separado.
-- Silencio total y pausa en cualquier momento.
-- Respeto automático de `prefers-reduced-motion`.
-- Controles táctiles multipulsación en pantallas compatibles.
-- Objetivos táctiles de al menos 52 px y áreas seguras para teléfonos con recorte de pantalla.
-- Aviso de orientación vertical, botón de pantalla completa y bloqueo horizontal cuando el navegador lo permite.
-
-## Teléfonos y PWA
-
-- La disposición recomendada es horizontal 16:9.
-- En horizontal, el stick analógico, A/B/C/W y Start viven en un dock separado debajo del lienzo: nunca tapan enemigos, mecanismos ni objetivos.
-- El stick registra ocho direcciones y A/B/C/W aceptan varios dedos al mismo tiempo, incluido salto diagonal, disparo direccional y agarre.
-- En **Opciones** se puede ubicar el stick a la izquierda o a la derecha; la posición inicial es izquierda y la preferencia queda guardada.
-- En vertical aparece una pantalla explícita para girar el teléfono; no se ofrece una versión deformada del juego.
-- `manifest.webmanifest` habilita instalación como aplicación y declara orientación horizontal.
-- `sw.js` conserva la carcasa y almacena cada recurso artístico cuando se usa; los niveles 2–8 cargan su arte sólo al comenzar, evitando decodificar toda la campaña en la portada.
-- La banda sonora también usa carga diferida: nunca descarga simultáneamente las cuatro canciones en una visita nueva.
-
-## Publicar en GitHub Pages
-
-1. Creá un repositorio nuevo en GitHub.
-2. Subí el contenido de esta carpeta a la rama principal, con `index.html` en la raíz.
-3. Abrí **Settings → Pages**.
-4. En **Build and deployment**, elegí **Deploy from a branch**.
-5. Seleccioná la rama principal y la carpeta `/ (root)`.
-6. Guardá. GitHub mostrará la URL pública cuando termine el despliegue.
-
-No hace falta cambiar rutas: todos los archivos se referencian de forma relativa.
-
-La carpeta `output/` y las fuentes de chroma `*-key.png` están excluidas mediante `.gitignore`; no son necesarias para ejecutar el juego. Ningún archivo de runtime supera el límite individual de GitHub.
-
-## Estructura
+<details>
+<summary><strong>Ver estructura del repositorio</strong></summary>
 
 ```text
-Zanahoria Terminal/
-├── index.html          # Canvas, menús, HUD y controles accesibles
-├── README.md
-├── LICENSE
-├── .gitignore
-├── .nojekyll          # Evita procesamiento innecesario en GitHub Pages
-├── manifest.webmanifest
-├── sw.js              # Caché progresiva y modo instalable
+ZT-AE/
+├── index.html                  # Canvas, menús, HUD y accesibilidad
 ├── assets/
-│   ├── images/         # Fondos ilustrados de verdulería, ciudad y arena
-│   ├── sprites/        # Zana, enemigos, jefe, Rita y utilería
-│   └── audio/          # Intro y una canción MP3 optimizada por nivel
-├── css/
-│   └── styles.css      # Dirección visual, interfaz y responsive
-└── js/
-    ├── audio.js        # Música y efectos sintetizados
-    ├── input.js        # Teclado, touch multipulsación y Gamepad API
-    ├── entities.js     # Pools, utilidades y render de respaldo
-    ├── game.js         # Física, Nivel 1, IA, cámara, Don Bigotes y campaña
-    ├── level2.js       # Nivel 2, polaridad, acertijos, Rita y La Interventora pH
-    ├── level3.js       # Eco, cultivo, corrientes, cosechadora y Madre Micelia
-    ├── level4.js       # Canal Cero, audiencia, cartel vivo, Rita y Doña Blenda
-    ├── level5plus.js   # Puerto, Torre, Distrito, final, cuatro jefes y mecánicas propias
-    └── main.js         # Arranque, menús, configuración y accesibilidad
+│   ├── images/                 # Fondos, transiciones, mapa e historia
+│   ├── sprites/                # Zana, Rita, enemigos, jefes y mecanismos
+│   └── audio/                  # Banda sonora optimizada
+├── css/styles.css              # Interfaz y adaptación responsiva
+├── js/
+│   ├── audio.js                # Música y efectos
+│   ├── input.js                # Teclado, touch y gamepad
+│   ├── entities.js             # Entidades y pools
+│   ├── game.js                 # Física, Nivel 1 y campaña
+│   ├── level2.js               # Expreso y polaridad
+│   ├── level3.js               # Eco, cultivo y corrientes
+│   ├── level4.js               # Canal Cero
+│   ├── level5plus.js           # Niveles 5–8 y final
+│   └── main.js                 # Arranque y configuración
+├── tests/                      # Validaciones deterministas
+├── manifest.webmanifest
+├── sw.js
+└── LICENSE
 ```
 
-## Arquitectura y rendimiento
+</details>
 
-- Canvas interno de 1280×720 con escalado responsivo 16:9.
-- Bucle con `requestAnimationFrame` y actualización fija a 60 Hz.
-- Física con delta fijo, colisiones por barrido vertical y cámara con anticipación.
-- Pools reutilizables para proyectiles y partículas.
-- Pausa automática al perder visibilidad.
-- Carga diferida de los paquetes artísticos de los niveles 2–8 y de cada canción de campaña.
-- Banda sonora procedural por misión con percusión, armonías y ambientes diferenciados para tren, riego, jardín, persecución y jefes.
-- Caché de aplicación progresiva: no precarga decenas de megabytes que el jugador todavía no visitó.
-- Estado de QA legible mediante `window.render_game_to_text()` y avance determinista mediante `window.advanceTime(ms)`.
+## Música y accesibilidad
 
-## Créditos y licencia
+La banda sonora incluye una pieza de introducción y temas dedicados a los tres primeros niveles; las etapas posteriores combinan variaciones por misión con capas procedurales de combate. Los MP3 fueron normalizados y optimizados para web, y se descargan sólo cuando hacen falta.
 
-Diseño, código, dirección artística, ilustraciones, narrativa, banda sonora suministrada y audio procedural. Creado por **Ariel Marcelo Gómez y Yaco Gómez** como un proyecto compartido para aprender a desarrollar videojuegos.
+El juego ofrece alto contraste, navegación por teclado, focos visibles, control separado de música y efectos, reducción de movimiento y vibración, pausa automática, objetivos táctiles amplios, controles multipulsación y aviso de orientación horizontal.
 
-Distribuido bajo la licencia MIT incluida en `LICENSE`.
+## Créditos
+
+**Idea original y aprendizaje:** Yaco Gómez<br>
+**Desarrollo, acompañamiento y producción:** Ariel Marcelo Gómez<br>
+**Creación compartida:** Ariel Marcelo Gómez + Yaco Gómez
+
+Gracias a cada persona que juegue, explore el código o use este proyecto para animarse a crear algo propio.
+
+## Licencia
+
+ZT-AE se publica bajo la [licencia MIT](LICENSE). Podés jugarlo, estudiarlo y reutilizar el código respetando sus términos.
+
+<div align="center">
+
+**El amor es rojo. La ciudad también.**
+
+[Jugar](https://sinergiaestudio.github.io/ZT-AE/) · [Volver arriba](#zt-ae)
+
+</div>
