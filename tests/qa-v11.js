@@ -55,8 +55,8 @@ const path = require('path');
     return tiers;
   });
   assert(arsenal.length===7&&arsenal.every((item,index)=>item.tier===index+1&&item.ritaTier===index+1),'El arsenal no posee siete escalones sincronizados con Rita.');
-  assert(JSON.stringify(arsenal.map((item)=>item.count))===JSON.stringify([1,2,3,1,3,1,5]),'La secuencia de proyectiles no es simple/doble/triple/cohete/llama/rayo/onda.');
-  assert(JSON.stringify(arsenal.map((item)=>item.kinds[0]))===JSON.stringify(['peel','peel','seed','rocket','flame','beam','nova']),'Los siete niveles no usan proyectiles diferenciados.');
+  assert(JSON.stringify(arsenal.map((item)=>item.count))===JSON.stringify([1,2,3,1,3,1,7]),'La secuencia de proyectiles no es simple/doble/triple/cohete/llama/rayo/onda.');
+  assert(JSON.stringify(arsenal.map((item)=>item.kinds[0]))===JSON.stringify(['peel','peelTwin','seed','rocket','flame','beam','nova']),'Los siete niveles no usan proyectiles diferenciados.');
   await page.evaluate(()=>{const g=window.__ZT_TEST__.game;g.setWeaponTier(6,false);g.player.powerUpFlash=1;g.draw();});
   await page.screenshot({path:path.join(out,'05-zana-supreme-arsenal.png')});
 
@@ -64,7 +64,7 @@ const path = require('path');
     const g=window.__ZT_TEST__.game;g.player.invulnerable=0;g.player.health=g.player.maxHealth;g.setWeaponTier(6,false);const before=g.player.health;g.damagePlayer(1,g.player.x+200,'QA');
     return{tier:g.weaponTier,health:g.player.health,before,visual:g.player.powerDownFlash};
   });
-  assert(hitReset.tier===0&&hitReset.health===hitReset.before-1&&hitReset.visual>0,'Un golpe no devuelve el arma al tiro simple con animación de pérdida.');
+  assert(hitReset.tier===4&&hitReset.health===hitReset.before-1&&hitReset.visual>0,'Un golpe no baja exactamente dos rangos con animación de pérdida.');
 
   const lives=[];
   for(let death=0;death<3;death++){

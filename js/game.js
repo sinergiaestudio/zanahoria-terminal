@@ -57,13 +57,13 @@
   ];
 
   const ARSENAL_TIERS = [
-    { id:'single', label:'PELAPAPAS I · TIRO SIMPLE', color:'#ff7c38', cooldown:.18, cost:4, speed:1020, damage:1.25, life:1.35, kind:'peel', spread:[0], pierce:0 },
-    { id:'double', label:'PELAPAPAS II · TIRO DOBLE', color:'#45e7ff', cooldown:.19, cost:6, speed:1030, damage:1.2, life:1.35, kind:'peel', spread:[-.042,.042], pierce:0 },
-    { id:'triple', label:'ESCABECHE III · TRIPLE', color:'#c7ff39', cooldown:.22, cost:7, speed:980, damage:1.2, life:1.25, kind:'seed', spread:[-.13,0,.13], pierce:0 },
-    { id:'rocket', label:'ZANACOETE IV', color:'#ff9a35', cooldown:.48, cost:15, speed:720, damage:5, life:1.85, kind:'rocket', spread:[0], pierce:0, explosionRadius:155 },
-    { id:'flame', label:'LLAMA DE SALMUERA V', color:'#ff4f93', cooldown:.09, cost:3, speed:620, damage:.72, life:.38, kind:'flame', spread:[-.07,0,.07], pierce:1 },
-    { id:'beam', label:'RAYO DESTRUCTIVO VI', color:'#59efff', cooldown:.42, cost:18, speed:1580, damage:6.5, life:.52, kind:'beam', spread:[0], pierce:7 },
-    { id:'nova', label:'ONDA SUPREMA VII', color:'#fff07a', cooldown:.56, cost:22, speed:880, damage:4.8, life:1.2, kind:'nova', spread:[-.2,-.1,0,.1,.2], pierce:4 }
+    { id:'single', label:'PELAPAPAS I · PRECISIÓN', role:'PRECISO · 1 IMPACTO', color:'#ff7c38', cooldown:.22, cost:2.6, speed:1080, damage:1.15, life:1.45, kind:'peel', spread:[0], pierce:0 },
+    { id:'double', label:'PELAPAPAS II · RÁFAGA DOBLE', role:'RÁPIDO · 2 IMPACTOS', color:'#45e7ff', cooldown:.14, cost:2.8, speed:1120, damage:1.05, life:1.35, kind:'peelTwin', spread:[-.045,.045], pierce:0 },
+    { id:'triple', label:'ESCABECHE III · DISPERSIÓN', role:'ESCOPETA · 3 PERDIGONES', color:'#c7ff39', cooldown:.3, cost:5.2, speed:960, damage:1.8, life:.78, kind:'seed', spread:[-.18,0,.18], pierce:0 },
+    { id:'rocket', label:'ZANACOETE IV · DEMOLICIÓN', role:'COHETE · EXPLOSIÓN 190', color:'#ff9a35', cooldown:.64, cost:10, speed:700, damage:8.5, life:1.9, kind:'rocket', spread:[0], pierce:0, explosionRadius:190 },
+    { id:'flame', label:'LLAMA DE SALMUERA V · QUEMADURA', role:'LLAMA · CORTA Y CONTINUA', color:'#ff4f93', cooldown:.06, cost:1.05, speed:610, damage:.82, life:.42, kind:'flame', spread:[-.09,0,.09], pierce:1, burn:.85 },
+    { id:'beam', label:'RAYO DESTRUCTIVO VI · PERFORACIÓN', role:'RAYO · ATRAVIESA 9 BLANCOS', color:'#59efff', cooldown:.7, cost:13, speed:1780, damage:12, life:.58, kind:'beam', spread:[0], pierce:9 },
+    { id:'nova', label:'ONDA SUPREMA VII · CATACLISMO', role:'ONDA · ABANICO EXPLOSIVO', color:'#fff07a', cooldown:.82, cost:18, speed:920, damage:6.4, life:1.28, kind:'nova', spread:[-.3,-.2,-.1,0,.1,.2,.3], pierce:2, explosionRadius:220 }
   ];
   const TIER_ROMAN=['I','II','III','IV','V','VI','VII'];
 
@@ -658,7 +658,7 @@
       weapon.spread.forEach((offset)=>{
         const base=Math.atan2(aim.y,aim.x)+offset, vx=Math.cos(base)*weapon.speed+p.vx*.12, vy=Math.sin(base)*weapon.speed;
         const long=weapon.kind==='lance'||weapon.kind==='beam',wide=weapon.kind==='nova';
-        this.bullets.acquire({x:muzzle.x,y:muzzle.y,w:wide?54:long?48:weapon.kind==='rocket'?30:weapon.kind==='seed'?11:17,h:wide?34:long?12:weapon.kind==='rocket'?18:8,vx,vy,life:weapon.life,owner:'player',damage:weapon.damage,color:weapon.color,kind:weapon.kind,polarity:weapon.polarity||0,parried:false,pierce:weapon.pierce,explosionRadius:weapon.explosionRadius||0,exploded:false,tier:this.weaponTier});
+        this.bullets.acquire({x:muzzle.x,y:muzzle.y,w:wide?54:long?48:weapon.kind==='rocket'?30:weapon.kind==='seed'?11:17,h:wide?34:long?12:weapon.kind==='rocket'?18:8,vx,vy,life:weapon.life,maxLife:weapon.life,owner:'player',damage:weapon.damage,color:weapon.color,kind:weapon.kind,polarity:weapon.polarity||0,parried:false,pierce:weapon.pierce,explosionRadius:weapon.explosionRadius||0,burn:weapon.burn||0,exploded:false,tier:this.weaponTier});
       });
       this.audio.sfx('shoot',weapon.id);
       this.particles.burst(muzzle.x,muzzle.y,weapon.color,weapon.kind==='nova'?18:weapon.kind==='flame'?8:5,weapon.kind==='beam'?260:weapon.kind==='rocket'?190:115,'star');
@@ -681,7 +681,7 @@
       this.weaponTier=next;this.weapon=Object.assign({},ARSENAL_TIERS[next]);if(polarity!=null)this.weapon.polarity=polarity;
       if(this.player){this.player.weaponTier=next;if(next>previous)this.player.powerUpFlash=1.1;else if(next<previous)this.player.powerDownFlash=.75;}
       if(this.rita)this.rita.weaponTier=next;
-      if(announce){const label=next===ARSENAL_TIERS.length-1?'PODER SUPREMO':`ARSENAL ${TIER_ROMAN[next]}`;this.ui.toast(`${source} · ${label} · ${this.weapon.label}`,2);this.audio.sfx(next>previous?'launch':'hit');this.addTrauma(next>previous?.42:.2);}
+      if(announce){const label=next===ARSENAL_TIERS.length-1?'PODER SUPREMO':`ARSENAL ${TIER_ROMAN[next]}`;this.ui.toast(`${source} · ${label} · ${this.weapon.label} · ${this.weapon.role}`,2.25);this.audio.sfx(next>previous?'launch':'hit');this.addTrauma(next>previous?.42:.2);}
       this.ui.updateHud(this);return next;
     }
 
@@ -692,7 +692,7 @@
     }
 
     resetWeaponOnHit() {
-      if((this.weaponTier||0)<=0)return false;const lost=this.weaponTier;this.setWeaponTier(0,false);this.player.powerDownFlash=.9;this.ui.toast(`IMPACTO · ARSENAL ${TIER_ROMAN[lost]} PERDIDO · VUELTA A TIRO SIMPLE`,1.6);return true;
+      if((this.weaponTier||0)<=0)return false;const previous=this.weaponTier,next=Math.max(0,previous-2),drop=previous-next;this.setWeaponTier(next,false);this.player.powerDownFlash=.9;this.ui.toast(`IMPACTO · BAJA ${drop} ${drop===1?'RANGO':'RANGOS'} · ${TIER_ROMAN[previous]} → ${TIER_ROMAN[next]} · ${this.weapon.label}`,1.75);return true;
     }
 
     addLife(amount=1,source='SEMILLA DE VIDA') {
@@ -770,9 +770,13 @@
     }
 
     updateBullets(dt) {
+      for(const e of this.enemies){
+        if(e.defeated||!(e.burnTimer>0))continue;e.burnTimer=Math.max(0,e.burnTimer-dt);e.burnTick=(e.burnTick||0)-dt;
+        if(e.burnTick<=0){e.burnTick=.18;this.damageEnemy(e,.32);this.particles.burst(e.x+e.w/2,e.y+e.h*.55,'#ff4f93',4,80,'star');}
+      }
       this.bullets.forEachActive((b) => {
         b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt;
-        if (b.owner !== 'player') b.vy += (b.kind === 'can' || b.kind === 'trash') ? 490 * dt : 0;
+        if (b.owner !== 'player') b.vy += (b.kind === 'can' || b.kind === 'trash' || b.kind === 'foam') ? 490 * dt : 0;
         if (b.life <= 0 || b.y > H + 250 || b.x < -100 || b.x > this.getActiveWorldWidth() + 100) { if(b.owner==='player')this.explodePlayerProjectile(b);b.active = false; return; }
         if (b.owner === 'player') {
           for (const e of this.enemies) {
@@ -781,6 +785,7 @@
                 b.vx *= -1; b.owner = 'enemy'; b.color = '#ff2f8a'; this.audio.sfx('parry'); e.blocking = false; e.timer = .6;
               } else {
                 if(b.kind==='tesla')this.chainTesla(e,b.damage);
+                if(b.burn){e.burnTimer=Math.max(e.burnTimer||0,b.burn);e.burnTick=Math.min(e.burnTick||.16,.16);}
                 this.damageEnemy(e,b.damage);this.explodePlayerProjectile(b);
                 if(b.pierce>0){b.pierce--;b.x+=Math.sign(b.vx)*(e.w+20);}else b.active=false;
               }
@@ -951,13 +956,13 @@
       if(this.campaignLevel===4){this.level4.respawn(false);return;}
       if(this.campaignLevel===3){this.level3.respawn(false);return;}
       if(this.campaignLevel===2){this.level2.respawn(false);return;}
-      const p=this.player;p.x=this.checkpoint.active?this.checkpoint.x:175;p.y=this.checkpoint.active?this.checkpoint.y:FLOOR-p.h;p.vx=0;p.vy=0;p.health=p.maxHealth;p.energy=100;p.defeated=false;p.invulnerable=1.5;p.retries=this.lives;this.setWeaponTier(0,false);this.bullets.clear();this.camera.x=clamp(p.x-260,0,WORLD_WIDTH-W);this.ui.toast(`${this.infiniteLives?'VIDAS ∞':`VIDAS ${this.lives}`} · REINGRESO`,2);
+      const p=this.player,tier=this.weaponTier||0;p.x=this.checkpoint.active?this.checkpoint.x:175;p.y=this.checkpoint.active?this.checkpoint.y:FLOOR-p.h;p.vx=0;p.vy=0;p.health=p.maxHealth;p.energy=100;p.defeated=false;p.invulnerable=1.5;p.retries=this.lives;this.setWeaponTier(tier,false);this.bullets.clear();this.camera.x=clamp(p.x-260,0,WORLD_WIDTH-W);this.ui.toast(`${this.infiniteLives?'VIDAS ∞':`VIDAS ${this.lives}`} · REINGRESO · ARSENAL ${TIER_ROMAN[tier]}`,2);
     }
 
     gameOver() { this.state='gameover';this.ui.showGameplay(false);this.ui.showGameOver(true);this.audio.setTheme('menu'); }
 
     updateCollectibles() {
-      for(const item of this.collectibles){if(!item.collected&&overlap(this.player,item)){item.collected=true;this.collected++;const healed=this.restoreHealth(item.reward==='nutrient'?1:0),upgraded=item.reward==='upgrade'&&this.upgradeWeapon('MEJORA EN MOVIMIENTO'),charged=this.gainSpecial(20);this.addScore(500);this.audio.sfx('collect');this.particles.burst(item.x+12,item.y+16,item.reward==='upgrade'?'#59efff':'#c7ff39',16,230,'star');if(!upgraded)this.ui.toast(`ENCURTIDO ${this.collected}/${this.collectibleTotal} · ${healed?'SALUD +1 · ':''}SÚPER +${Math.round(charged)}%`,1.45);}}
+      for(const item of this.collectibles){if(!item.collected&&overlap(this.player,item)){item.collected=true;this.collected++;const life=item.reward==='life'?this.addLife(1,'SEMILLA ENCURTIDA'):0,healed=this.restoreHealth(item.reward==='nutrient'?1:0),upgraded=item.reward==='upgrade'&&this.upgradeWeapon('MEJORA EN MOVIMIENTO'),charged=this.gainSpecial(item.reward==='life'?8:20);this.addScore(500);this.audio.sfx('collect');this.particles.burst(item.x+12,item.y+16,item.reward==='upgrade'?'#59efff':item.reward==='life'?'#fff07a':'#c7ff39',16,230,'star');if(!upgraded&&!life)this.ui.toast(`ENCURTIDO ${this.collected}/${this.collectibleTotal} · ${healed?'SALUD +1 · ':''}SÚPER +${Math.round(charged)}%`,1.45);}}
     }
 
     updateCrates(dt) { this.crates.forEach((c)=>{c.hit=Math.max(0,c.hit-dt);}); }
@@ -1476,7 +1481,7 @@
       return {
         state:this.state,segment:this.segmentIndex>=0?SEGMENTS[this.segmentIndex].name:'PORTADA',objective:this.segmentIndex>=0?SEGMENTS[this.segmentIndex].objective:'Presioná Start',
         player:{x:Math.round(this.player.x),y:Math.round(this.player.y),health:this.player.health,maxHealth:this.player.maxHealth,energy:Math.round(this.player.energy),special:Math.round(this.player.specialCharge||0),specialName:this.specialName,grounded:this.player.onGround,crouching:this.player.crouching,guarding:this.player.guarding,aim:{x:Number(this.player.aimX.toFixed(2)),y:Number(this.player.aimY.toFixed(2))},muzzle:{x:Math.round(this.player.muzzleX),y:Math.round(this.player.muzzleY)},lives:this.lives,infiniteLives:this.infiniteLives,retries:this.player.retries},
-        weapon:{id:this.weapon.id,label:this.weapon.label,projectile:this.weapon.kind,tier:this.weaponTier+1,maxTier:ARSENAL_TIERS.length},projectiles:liveBullets,
+        weapon:{id:this.weapon.id,label:this.weapon.label,role:this.weapon.role,projectile:this.weapon.kind,tier:this.weaponTier+1,maxTier:ARSENAL_TIERS.length,cooldown:this.weapon.cooldown,damage:this.weapon.damage,shots:this.weapon.spread.length,pierce:this.weapon.pierce||0,explosionRadius:this.weapon.explosionRadius||0},projectiles:liveBullets,
         hazards:this.hazards.map((h)=>({type:h.type,x:h.x,active:h.active,telegraph:h.telegraph})),
         progress:{score:this.score,combo:Number(this.combo.toFixed(1)),kills:this.kills,collectibles:`${this.collected}/${this.collectibleTotal}`,checkpoint:this.checkpoint.active,time:Number(this.gameTime.toFixed(1)),worldWidth:WORLD_WIDTH,completion:Number((this.player.x/WORLD_WIDTH*100).toFixed(1)),enemyCount:this.enemies.length},
         enemiesAlive:this.enemies.filter(e=>!e.defeated).reduce((acc,e)=>{acc[e.type]=(acc[e.type]||0)+1;return acc;},{}),
